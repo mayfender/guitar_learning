@@ -1,0 +1,1524 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Music Scales &amp; Mood — แผนผังสเกลและแนวเพลงสำหรับกีตาร์ไฟฟ้า</title>
+<style>
+:root{
+  --bg:#080b11; --bg2:#0e1420; --panel:#0f1826; --line:#1e2a3a;
+  --txt:#e6edf7; --muted:#8ea3bd;
+  --major:#f2b544; --minor:#4aa8ff; --sym:#b07cff;
+  --rootc:#ffd166; --charc:#ff5d8f;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;margin:0;padding:0;}
+body{
+  background:radial-gradient(1200px 900px at 15% -15%, #16233a 0%, #080b11 62%);
+  color:var(--txt);
+  font-family:"Noto Sans Thai","IBM Plex Sans Thai","Sarabun",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+
+/* ---------- LAYOUT ---------- */
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh;}
+.topbar{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:18px;
+  padding:10px 18px 12px;
+  background:linear-gradient(180deg,rgba(14,20,32,.96),rgba(10,15,24,.88));
+  backdrop-filter:blur(12px);border-bottom:1px solid var(--line);
+  flex-wrap:wrap;z-index:30;flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:11px;min-width:0;}
+.logo{font-size:24px;line-height:1;filter:drop-shadow(0 0 10px rgba(242,181,68,.45));}
+.brand h1{font-size:15px;margin:0;font-weight:700;letter-spacing:.2px;white-space:nowrap;}
+.brand p{font-size:10.5px;margin:2px 0 0;color:var(--muted);white-space:nowrap;}
+.controls{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;}
+.ctl-group{display:flex;flex-direction:column;gap:5px;}
+.ctl-group > label{font-size:9.5px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:600;}
+select{
+  appearance:none;
+  background:#101a28 url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7'><path d='M1 1l4 4 4-4' fill='none' stroke='%238ea3bd' stroke-width='1.5' stroke-linecap='round'/></svg>") no-repeat right 10px center;
+  border:1px solid var(--line);color:var(--txt);font-family:inherit;font-size:13px;font-weight:600;
+  padding:7px 30px 7px 12px;border-radius:9px;cursor:pointer;min-width:88px;transition:.15s;
+}
+select:hover{border-color:#3a5677;background-color:#16243a;}
+select:focus{outline:none;border-color:var(--major);box-shadow:0 0 0 3px rgba(242,181,68,.16);}
+.chips{display:flex;gap:6px;flex-wrap:wrap;}
+.chip{
+  padding:6px 13px;border-radius:999px;border:1px solid var(--line);
+  background:#101a28;color:var(--muted);font-size:12px;cursor:pointer;
+  transition:.15s;font-family:inherit;white-space:nowrap;line-height:1;
+}
+.chip:hover{border-color:#3a5677;color:#cfe0f0;background:#16243a;}
+.chip.active{
+  background:linear-gradient(180deg,#f2b544,#d99a2b);border-color:#f2b544;color:#1a1305;font-weight:700;
+  box-shadow:0 0 14px rgba(242,181,68,.32);
+}
+.btn{
+  padding:7px 13px;border-radius:9px;border:1px solid var(--line);
+  background:#101a28;color:var(--muted);font-size:12px;cursor:pointer;
+  font-family:inherit;transition:.15s;white-space:nowrap;line-height:1.15;
+}
+.btn:hover{border-color:#3a5677;color:#cfe0f0;background:#16243a;}
+.btn:active{transform:translateY(1px);}
+.btn.gold{border-color:#8a6a22;color:#f2b544;}
+.btn.gold:hover{background:#1f1a0c;border-color:#f2b544;}
+.btn.guide{border-color:#2f5d8a;color:#7fc2ff;font-weight:700;}
+.btn.guide:hover{background:#0e2238;border-color:#4aa8ff;}
+
+/* ---------- CANVAS ---------- */
+main{flex:1;position:relative;overflow:hidden;min-height:0;}
+.canvas-wrap{position:absolute;inset:0;}
+svg#tree{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;}
+svg#tree:active{cursor:grabbing;}
+.hint{
+  position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+  font-size:11px;color:#5c7594;background:rgba(10,16,26,.72);
+  padding:6px 14px;border-radius:999px;border:1px solid var(--line);
+  pointer-events:none;white-space:nowrap;backdrop-filter:blur(6px);
+}
+
+/* ---------- TREE NODES ---------- */
+.node{cursor:pointer;}
+.node text{font-family:inherit;pointer-events:none;user-select:none;}
+.node rect{transition:stroke .18s, fill .18s, stroke-width .18s;}
+.node:hover rect{stroke-opacity:1;}
+.node-root rect{fill:url(#rootGrad);}
+.node-root:hover rect{stroke:#6f8cb0;}
+.node-fam .fam-label{font-size:15px;font-weight:700;}
+.node-fam .fam-sub{font-size:10px;fill:#8ea3bd;}
+.node-leaf .leaf-name{font-size:13.5px;font-weight:600;fill:#e6edf7;}
+.node-leaf .leaf-deg{font-size:10.5px;font-weight:600;}
+.node-leaf.selected rect{stroke:#ffffff;stroke-width:2;stroke-opacity:1;filter:drop-shadow(0 0 9px rgba(255,255,255,.42));}
+.node-leaf.selected .leaf-name{fill:#ffffff;}
+.node.dimmed{opacity:.16;}
+.link.dimmed{opacity:.07;}
+
+/* ---------- SIDE PANEL ---------- */
+.panel{
+  position:fixed;top:0;right:0;height:100%;width:min(480px,100vw);
+  background:linear-gradient(180deg,#0f1826 0%,#0a111c 100%);
+  border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.62);
+  transform:translateX(102%);transition:transform .34s cubic-bezier(.22,.82,.3,1);
+  z-index:60;display:flex;flex-direction:column;will-change:transform;
+}
+.panel.open{transform:translateX(0);}
+.panel-close{
+  position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;
+  border:1px solid var(--line);background:#101a28;color:var(--muted);
+  cursor:pointer;font-size:15px;line-height:1;font-family:inherit;transition:.15s;z-index:5;
+}
+.panel-close:hover{background:#1b2a40;color:#fff;border-color:#3a5677;}
+.panel-body{
+  flex:1;overflow-y:auto;overflow-x:hidden;padding:20px 18px 46px;
+  scrollbar-width:thin;scrollbar-color:#243447 transparent;
+}
+.panel-body::-webkit-scrollbar{width:8px;}
+.panel-body::-webkit-scrollbar-thumb{background:#243447;border-radius:8px;}
+.p-fam{font-size:10px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;display:block;margin-bottom:6px;}
+.panel h2{font-size:23px;margin:0 0 4px;font-weight:800;letter-spacing:-.2px;line-height:1.2;padding-right:36px;}
+.p-rootline{font-size:12px;color:var(--muted);margin-bottom:8px;line-height:1.6;}
+.p-rootline b{color:var(--rootc);font-weight:700;}
+.level{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:14px;}
+.level.l1{background:rgba(80,200,120,.12);color:#6fe09a;border:1px solid rgba(80,200,120,.45);}
+.level.l2{background:rgba(242,181,68,.12);color:#f2c35f;border:1px solid rgba(242,181,68,.45);}
+.level.l3{background:rgba(255,93,143,.12);color:#ff8fb3;border:1px solid rgba(255,93,143,.45);}
+
+.play-row{display:flex;gap:8px;margin-bottom:20px;align-items:stretch;}
+.play-btn{
+  flex:1;padding:11px 16px;border-radius:12px;border:1px solid #3a5677;
+  background:linear-gradient(180deg,#1a2c44,#121e30);
+  color:#e6edf7;font-size:13.5px;font-weight:700;font-family:inherit;
+  cursor:pointer;transition:.15s;display:flex;align-items:center;justify-content:center;gap:9px;
+}
+.play-btn:hover{background:linear-gradient(180deg,#22395a,#16253a);border-color:#5b7fa8;}
+.play-btn:active{transform:translateY(1px);}
+.play-btn.playing{background:linear-gradient(180deg,#f2b544,#d99a2b);color:#1a1305;border-color:#f2b544;}
+
+/* segmented control */
+.seg{display:inline-flex;border:1px solid #24374f;border-radius:10px;overflow:hidden;background:#0d1725;flex-wrap:wrap;}
+.seg button{
+  border:0;background:transparent;color:#8ea3bd;font-family:inherit;font-size:11.5px;font-weight:700;
+  padding:7px 10px;cursor:pointer;transition:.12s;white-space:nowrap;
+}
+.seg button + button{border-left:1px solid #24374f;}
+.seg button:hover{color:#e6edf7;background:#132033;}
+.seg button.on{background:#1f3350;color:#ffffff;}
+.seg-label{font-size:10.5px;color:#6e8aab;font-weight:700;margin-right:6px;}
+.ctrl-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:9px;}
+
+.sec{margin-bottom:22px;}
+.sec h3{
+  font-size:10px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;
+  color:#6e8aab;margin:0 0 9px;display:flex;align-items:center;gap:7px;
+}
+.sec h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent);}
+.sec-note{font-size:11.5px;color:#6e8aab;margin-top:8px;line-height:1.6;}
+
+/* degree chips & steps */
+.deg-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.deg-chip{
+  padding:6px 11px;border-radius:9px;font-size:13px;font-weight:700;
+  background:#132033;border:1px solid #24374f;color:#cfe0f0;
+  font-variant-numeric:tabular-nums;min-width:40px;text-align:center;
+}
+.deg-chip.root{background:rgba(255,209,102,.16);border-color:rgba(255,209,102,.6);color:#ffd166;}
+.deg-chip.char{background:rgba(255,93,143,.15);border-color:rgba(255,93,143,.6);color:#ff8fb3;}
+.step{font-size:10.5px;font-weight:800;color:#5f7a9a;min-width:22px;text-align:center;}
+.step.h{color:#ff8fb3;}
+.step.w3{color:#b07cff;}
+
+/* note grid */
+.note-grid{display:flex;flex-wrap:wrap;gap:7px;}
+.note-item{
+  display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:7px 10px;border-radius:10px;min-width:48px;
+  background:#122031;border:1px solid #22344a;transition:.12s;
+}
+.note-item .nm{font-size:15px;font-weight:700;color:#e6edf7;line-height:1.1;}
+.note-item .dg{font-size:9.5px;color:#7d95b2;font-weight:600;line-height:1;}
+.note-item .enh{font-size:9px;color:#5f7a9a;line-height:1;}
+.note-item.n-root{background:rgba(255,209,102,.14);border-color:rgba(255,209,102,.65);}
+.note-item.n-root .nm{color:#ffd166;}
+.note-item.n-root .dg{color:#c9a252;}
+.note-item.n-char{background:rgba(255,93,143,.13);border-color:rgba(255,93,143,.6);}
+.note-item.n-char .nm{color:#ff8fb3;}
+.note-item.n-char .dg{color:#c46b8a;}
+.note-item.playing{transform:translateY(-3px) scale(1.06);box-shadow:0 0 0 2px #ffffff, 0 0 16px rgba(255,255,255,.35);}
+
+/* diff pills */
+.diff-row{display:flex;flex-wrap:wrap;gap:7px;}
+.pill{padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid transparent;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.pill-add{background:rgba(255,93,143,.13);border-color:rgba(255,93,143,.55);color:#ff8fb3;}
+.pill-rem{background:rgba(120,140,170,.10);border-color:#2b3d55;color:#8ea3bd;text-decoration:line-through;}
+.diff-empty{font-size:12.5px;color:#6e8aab;font-style:italic;}
+
+/* text box */
+.txt-box{
+  font-size:13px;line-height:1.75;color:#c5d5e8;
+  background:#0d1725;border:1px solid #1b2a3d;border-radius:12px;padding:12px 14px;
+}
+.txt-box + .txt-box{margin-top:8px;}
+.txt-box b{color:#ffd166;font-weight:700;}
+.txt-box em{color:#ff8fb3;font-style:normal;font-weight:700;}
+.txt-box .lbl{display:block;font-size:10.5px;font-weight:800;color:#6e8aab;letter-spacing:.6px;margin-bottom:3px;}
+.txt-box ul,.txt-box ol{margin:4px 0 0;padding-left:20px;}
+.txt-box li{margin:2px 0;}
+
+/* genre tags */
+.genre-row{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px;}
+.gtag{
+  padding:5px 12px;border-radius:999px;font-size:11.5px;font-weight:700;
+  background:rgba(74,168,255,.12);border:1px solid rgba(74,168,255,.45);color:#7fc2ff;letter-spacing:.2px;
+}
+
+/* chords */
+.chord-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:7px;}
+.chord{
+  background:#122031;border:1px solid #22344a;border-radius:11px;padding:7px 8px 8px;
+  display:flex;flex-direction:column;gap:4px;text-align:center;
+}
+.chord.c-root{border-color:rgba(255,209,102,.6);}
+.chord .rn{font-size:11px;font-weight:800;color:#6e8aab;}
+.chord button{
+  border:1px solid #2a3f5a;background:#0d1725;color:#e6edf7;border-radius:8px;
+  font-family:inherit;font-size:13px;font-weight:700;padding:5px 4px;cursor:pointer;transition:.12s;
+}
+.chord button.c7{font-size:11.5px;color:#9fb6d1;font-weight:600;}
+.chord button:hover{background:#1f3350;border-color:#4a6d96;color:#fff;}
+
+/* fretboard */
+.fb-wrap{
+  overflow-x:auto;overflow-y:hidden;border-radius:12px;border:1px solid #1b2a3d;
+  background:#0b1220;padding:4px;-webkit-overflow-scrolling:touch;
+  scrollbar-width:thin;scrollbar-color:#243447 transparent;scroll-behavior:smooth;
+}
+.fb-wrap::-webkit-scrollbar{height:8px;}
+.fb-wrap::-webkit-scrollbar-thumb{background:#243447;border-radius:8px;}
+.fb-svg{display:block;}
+.fb-dot circle{transition:filter .12s;}
+.fb-dot:hover circle{filter:brightness(1.45);}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:11px;color:#8ea3bd;}
+.legend span{display:flex;align-items:center;gap:6px;}
+.swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+
+/* guide */
+.g-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:4px;}
+.g-table th,.g-table td{padding:6px 7px;border-bottom:1px solid #1b2a3d;text-align:left;vertical-align:top;}
+.g-table th{color:#6e8aab;font-size:10.5px;font-weight:800;letter-spacing:.5px;}
+.g-table td:first-child{font-weight:800;color:#ffd166;white-space:nowrap;}
+.path{display:flex;flex-direction:column;gap:8px;}
+.path-step{display:flex;gap:10px;align-items:flex-start;}
+.path-num{
+  flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#1f3350;color:#fff;
+  font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;
+}
+.path-body{flex:1;font-size:12.5px;color:#c5d5e8;line-height:1.6;}
+.go{
+  display:inline-block;margin:3px 4px 0 0;padding:4px 10px;border-radius:999px;cursor:pointer;
+  border:1px solid #2f5d8a;background:#0e2238;color:#7fc2ff;font-family:inherit;font-size:11.5px;font-weight:700;
+}
+.go:hover{background:#163453;color:#fff;}
+.chrom{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px;}
+.chrom span{font-size:11.5px;font-weight:700;padding:4px 7px;border-radius:7px;background:#132033;border:1px solid #24374f;color:#cfe0f0;}
+.chrom span.nat{background:#1b2c42;color:#fff;}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:760px){
+  .topbar{padding:9px 12px 11px;gap:10px;}
+  .brand h1{font-size:13.5px;}
+  .brand p{display:none;}
+  .controls{gap:10px;width:100%;}
+  .ctl-group{flex:1;min-width:0;}
+  .chips{overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;}
+  .chips::-webkit-scrollbar{display:none;}
+  .hint{font-size:10px;padding:5px 11px;bottom:10px;white-space:normal;text-align:center;width:max-content;max-width:92vw;}
+  .panel-body{padding:18px 14px 40px;}
+  .panel h2{font-size:20px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">🎸</span>
+      <div>
+        <h1>Music Scales &amp; Mood</h1>
+        <p>แผนผังสเกลและแนวเพลงสำหรับกีตาร์ไฟฟ้า</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="ctl-group">
+        <label for="rootKey">Root Key (คีย์)</label>
+        <select id="rootKey"></select>
+      </div>
+      <div class="ctl-group" style="flex:1;">
+        <label>แนวเพลง (Filter)</label>
+        <div class="chips" id="filterChips"></div>
+      </div>
+      <div class="ctl-group">
+        <label>มุมมอง</label>
+        <div class="chips">
+          <button class="btn guide" id="guideBtn">📘 คู่มือเริ่มต้น</button>
+          <button class="btn" id="expandAll">กางทั้งหมด</button>
+          <button class="btn" id="collapseAll">พับทั้งหมด</button>
+          <button class="btn gold" id="fitBtn">พอดีจอ</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="canvas-wrap">
+      <svg id="tree">
+        <defs>
+          <linearGradient id="rootGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1d3050"/>
+            <stop offset="100%" stop-color="#0d1727"/>
+          </linearGradient>
+        </defs>
+        <g id="viewport"></g>
+      </svg>
+      <div class="hint">คลิกชื่อสเกลเพื่อดูรายละเอียด &nbsp;•&nbsp; ลากเพื่อเลื่อน &nbsp;•&nbsp; สกรอลล์/บีบเพื่อซูม &nbsp;•&nbsp; คลิกกลุ่มเพื่อกาง-พับ</div>
+    </div>
+  </main>
+</div>
+
+<aside class="panel" id="panel">
+  <button class="panel-close" id="panelClose" title="ปิด (Esc)">✕</button>
+  <div class="panel-body" id="panelBody"></div>
+</aside>
+
+<script>
+"use strict";
+
+/* =========================================================
+   1. CONSTANTS & DATA
+   ========================================================= */
+
+const NS = "http://www.w3.org/2000/svg";
+
+const NOTES_SHARP = ["C","C#","D","D#","E","F","F#","G","G#","A","A#","B"];
+const NOTES_FLAT  = ["C","Db","D","Eb","E","F","Gb","G","Ab","A","Bb","B"];
+const MAJOR_KEY_NAMES = ["C","Db","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+
+const LETTERS   = ["C","D","E","F","G","A","B"];
+const LETTER_PC = [0,2,4,5,7,9,11];
+
+const ROOT_KEYS = [
+  {name:"C",  pc:0,  flat:false},
+  {name:"C#", pc:1,  flat:false},
+  {name:"D",  pc:2,  flat:false},
+  {name:"Eb", pc:3,  flat:true },
+  {name:"E",  pc:4,  flat:false},
+  {name:"F",  pc:5,  flat:true },
+  {name:"F#", pc:6,  flat:false},
+  {name:"G",  pc:7,  flat:false},
+  {name:"Ab", pc:8,  flat:true },
+  {name:"A",  pc:9,  flat:false},
+  {name:"Bb", pc:10, flat:true },
+  {name:"B",  pc:11, flat:false}
+];
+
+const FAMILY_META = {
+  major: { label:"Major Family", sub:"มี 3 (เมเจอร์เทิร์ด) · สว่าง เปิดกว้าง มั่นคง", color:"#f2b544" },
+  minor: { label:"Minor Family", sub:"มี ♭3 (ไมเนอร์เทิร์ด) · หม่น ลึก ดุดัน",       color:"#4aa8ff" },
+  sym:   { label:"Symmetrical",  sub:"ระยะห่างซ้ำเป็นแพทเทิร์น · ตึงเครียด ลึกลับ",   color:"#b07cff" }
+};
+
+const LEVELS = {
+  1: {cls:"l1", txt:"ระดับ 1/3 · เริ่มต้น — ควรฝึกก่อน"},
+  2: {cls:"l2", txt:"ระดับ 2/3 · กลาง"},
+  3: {cls:"l3", txt:"ระดับ 3/3 · ขั้นสูง"}
+};
+
+/* ชื่อ interval สำหรับอธิบาย */
+const INTERVAL_INFO = [
+  {d:"1",      en:"Root (Unison)",            fr:0,  th:"โน้ตหลัก จุดศูนย์กลางของสเกล"},
+  {d:"♭2",     en:"Minor 2nd",                fr:1,  th:"ติดกับ root มาก — ตึง มืด (Phrygian)"},
+  {d:"2",      en:"Major 2nd",                fr:2,  th:"เต็มเสียง — กลาง ๆ ไหลลื่น"},
+  {d:"♭3",     en:"Minor 3rd",                fr:3,  th:"ตัวกำหนดความ ‘ไมเนอร์’ — หม่น"},
+  {d:"3",      en:"Major 3rd",                fr:4,  th:"ตัวกำหนดความ ‘เมเจอร์’ — สว่าง"},
+  {d:"4",      en:"Perfect 4th",              fr:5,  th:"มั่นคง อยากเดินไปหา 3"},
+  {d:"♯4 / ♭5",en:"Tritone",                  fr:6,  th:"ตึงที่สุด — Lydian (♯4) / Blues (♭5)"},
+  {d:"5",      en:"Perfect 5th",              fr:7,  th:"มั่นคงมาก (Power chord = 1+5)"},
+  {d:"♭6 / ♯5",en:"Minor 6th / Aug 5th",      fr:8,  th:"เศร้า ดราม่า"},
+  {d:"6",      en:"Major 6th",                fr:9,  th:"สว่างหวาน — Dorian ใช้ตัวนี้"},
+  {d:"♭7",     en:"Minor 7th",                fr:10, th:"บลูส์ ร็อก — Mixolydian / Dorian"},
+  {d:"7",      en:"Major 7th",                fr:11, th:"ตัวนำ (leading tone) อยากขึ้นไปหา root"}
+];
+
+/* ---- สเกลทั้งหมด ----
+   degrees : สูตร interval        semis : ระยะห่างจาก root (หน่วยครึ่งเสียง = 1 เฟรต)
+   char    : โน้ตเอกลักษณ์ (ทำให้สเกลนี้ฟังต่างจากตัวอื่น)
+   ref     : สเกลอ้างอิงสำหรับเปรียบเทียบ   parent : ระยะจาก root ของ Major ต้นทาง (เฉพาะ mode)
+*/
+const SCALE_DATA = [
+
+  /* ---------- MAJOR FAMILY ---------- */
+  {
+    id:"ionian", family:"major", ref:"ionian", parent:0, level:1,
+    name:"Ionian (Natural Major)",
+    degrees:["1","2","3","4","5","6","7"], semis:[0,2,4,5,7,9,11], char:[],
+    mood:"สว่าง อบอุ่น มั่นคง ให้ความรู้สึก <b>“อยู่บ้าน”</b> ปลอดภัย จบลงอย่างมีความสุข ไม่มีอะไรขัดหู",
+    usage:"เป็นคีย์หลักของเพลงป๊อป ร็อก และบัลลาดส่วนใหญ่ ใช้วางทำนองและโซโล่ที่ต้องการความเป็นธรรมชาติ เหมาะกับ<em>การปิดท่อน</em>และ<em>คอร์ดจบ V → I</em> — เป็น <b>“แม่แบบ”</b> ที่ใช้นับตัวเลข interval ของทุกสเกล",
+    chordsOver:"คอร์ด Major ทั่วไป (C, Cmaj7, Cadd9) และทุกคอร์ดในคีย์",
+    tip:"เล่นช้า ๆ พร้อมร้อง “โด เร มี ฟา ซอล ลา ที โด” ไปด้วย จะจำเสียงได้เร็วมาก แล้วลองหยุดที่ 7 — จะรู้สึกว่า ‘อยากไปต่อ’ ที่ root",
+    listen:"“Let It Be” (The Beatles) — ทำนองเพลงป๊อปทั่วไป",
+    genres:["Pop","Rock","Jazz"]
+  },
+  {
+    id:"majorPent", family:"major", ref:"ionian", level:1,
+    name:"Major Pentatonic",
+    degrees:["1","2","3","5","6"], semis:[0,2,4,7,9], char:[],
+    mood:"สดใส โปร่ง เบา ฟังง่ายที่สุดในกลุ่มเมเจอร์ ไม่มีระยะครึ่งเสียงเลย จึงแทบไม่มีโน้ตที่ฟังแล้ว ‘ผิด’",
+    usage:"Ionian ที่ตัด <b>4</b> และ <b>7</b> ออก ใช้เล่น melodic lead, country lick และ riff สดใส วางบน<em>คอร์ดเมเจอร์</em>ได้เกือบทุกแบบ",
+    chordsOver:"คอร์ด Major (I, IV, V) — ใช้ได้ทั้งเพลงป๊อปและคันทรี",
+    tip:"รูปนิ้วเหมือน Minor Pentatonic ทุกอย่าง! เช่น C Major Pent = A Minor Pent (โน้ตชุดเดียวกัน) แค่เปลี่ยนจุดที่ ‘กลับบ้าน’ จาก A เป็น C",
+    listen:"ริฟ “My Girl” (The Temptations), สไตล์คันทรีร็อก",
+    genres:["Pop","Rock","Blues"]
+  },
+  {
+    id:"lydian", family:"major", ref:"ionian", parent:5, level:2,
+    name:"Lydian",
+    degrees:["1","2","3","#4","5","6","7"], semis:[0,2,4,6,7,9,11], char:["#4"],
+    mood:"ลอย ๆ ฝัน ๆ สว่างแปลก ๆ เหมือนดนตรีประกอบภาพยนตร์แฟนตาซี ให้ความรู้สึก<em>“ลอยสูงขึ้น”</em>กว่าเมเจอร์ปกติ",
+    usage:"ใช้ใน jazz/fusion, ambient และ <em>film score</em> — <b>♯4</b> คือโน้ตเอกลักษณ์ที่ทำให้ลอย ถ้าไม่เน้น ♯4 จะฟังเหมือน Ionian ธรรมดา",
+    chordsOver:"maj7 / maj7♯11 (เช่น Cmaj7♯11) หรือวน 2 คอร์ด I → II (C → D)",
+    tip:"วนคอร์ด C → D/C แล้วโซโล่ C Lydian ลากเสียงค้างที่ F♯ นาน ๆ จะได้ยินสีของมันชัดเจน",
+    listen:"“Flying in a Blue Dream” (Joe Satriani), เพลงธีม The Simpsons",
+    genres:["Jazz","Rock"]
+  },
+  {
+    id:"mixolydian", family:"major", ref:"ionian", parent:7, level:2,
+    name:"Mixolydian",
+    degrees:["1","2","3","4","5","6","b7"], semis:[0,2,4,5,7,9,10], char:["b7"],
+    mood:"สนุก มีพลัง อบอุ่นแบบร็อก/บลูส์ จบไม่ลงตัวเท่า Ionian ฟังแล้ว<em>“ค้าง”</em>อย่างมีเสน่ห์",
+    usage:"ใช้เหนือคอร์ด dominant (เช่น C7) เล่น blues-rock lick, funk และโซโล่ที่ต้องการ <b>♭7</b> เป็นโน้ตเอกลักษณ์",
+    chordsOver:"คอร์ด 7 (C7, C9, C13) หรือวน I → ♭VII (C → B♭)",
+    tip:"ลองผสมกับ Minor Pentatonic ในคีย์เดียวกัน — มือบลูส์/ร็อกทำแบบนี้บ่อยมาก (สลับ 3 กับ ♭3)",
+    listen:"“Norwegian Wood” (The Beatles), “Sweet Home Alabama” (Lynyrd Skynyrd)",
+    genres:["Rock","Blues","Jazz","Pop"]
+  },
+  {
+    id:"phrygianDom", family:"major", ref:"ionian", level:3,
+    name:"Phrygian Dominant",
+    degrees:["1","b2","3","4","5","b6","b7"], semis:[0,1,4,5,7,8,10], char:["b2","3"],
+    mood:"ตะวันออกกลาง/สเปน ดุดันแต่มีความขลัง ช่องว่าง ♭2 → 3 (1½ เสียง) ทำให้ฟัง<em>‘เอ็กโซติก’</em>ทันที",
+    usage:"เป็น mode ที่ 5 ของ Harmonic Minor ใช้ใน metal, flamenco และดนตรีตะวันออกกลาง — เหนือคอร์ด V7 ในคีย์ไมเนอร์ (เช่น E7 ในคีย์ A minor)",
+    chordsOver:"คอร์ด 7♭9 หรือ Major triad ที่ต้องการกลิ่นตะวันออก (E → F → E)",
+    tip:"ฝึกขยับไป-กลับระหว่าง ♭2 กับ 1 (เช่น F → E) บนสายต่ำแบบ palm-mute จะได้ริฟ metal/flamenco ทันที",
+    listen:"สไตล์ neo-classical metal และ flamenco",
+    genres:["Metal","Rock"]
+  },
+
+  /* ---------- MINOR FAMILY ---------- */
+  {
+    id:"aeolian", family:"minor", ref:"aeolian", parent:9, level:1,
+    name:"Aeolian (Natural Minor)",
+    degrees:["1","2","b3","4","5","b6","b7"], semis:[0,2,3,5,7,8,10], char:[],
+    mood:"หม่น เศร้า ลึก แต่ยังนุ่มนวล ไม่ดุดันเท่า Phrygian ให้ความรู้สึก<em>คิดถึง / โศกเศร้า</em>",
+    usage:"คีย์หลักของเพลงเศร้า บัลลาดร็อก และ melodic metal — คอร์ดที่เจอบ่อยคือ i, iv, v, ♭VI, ♭VII (เช่น Am – F – G)",
+    chordsOver:"คอร์ด minor (Am, Am7) และทุกคอร์ดในคีย์ไมเนอร์",
+    tip:"มันคือ Minor Pentatonic + 2 และ ♭6 — ถ้าเล่น Minor Pent คล่องแล้ว แค่เติม 2 โน้ตนี้ก็ได้ Aeolian",
+    listen:"“All Along the Watchtower” (วน Am – G – F), บัลลาดร็อกยุค 80s",
+    genres:["Rock","Metal","Pop"]
+  },
+  {
+    id:"minorPent", family:"minor", ref:"aeolian", level:1,
+    name:"Minor Pentatonic",
+    degrees:["1","b3","4","5","b7"], semis:[0,3,5,7,10], char:[],
+    mood:"ดิบ ตรง หม่น ๆ แบบบลูส์/ร็อก ใช้ง่ายและ<em>ปลอดภัย</em> เล่นแล้วเข้ากับดนตรีได้เกือบทุกแนว",
+    usage:"<b>สเกลแรกที่มือกีตาร์ทุกคนควรรู้</b> ใช้โซโล่ blues, rock, metal แทบทุกเพลง — วางบน<em>คอร์ด minor</em>ได้ทันที และใช้ทับบลูส์ 12 ห้องได้ด้วย",
+    chordsOver:"m, m7, power chord (5) และทั้ง 3 คอร์ดในบลูส์ (I7 – IV7 – V7)",
+    tip:"เริ่มที่ ‘ตำแหน่ง 1’ บนคอกีตาร์ด้านล่าง (กล่องที่ root อยู่บนสาย 6) ฝึกขึ้น-ลงกับเมโทรนอม 60 BPM ให้คล่อง แล้วค่อยฝึก bending ที่ 4 → 5 และ ♭7 → 1",
+    listen:"โซโล่ของ Jimi Hendrix, Slash (Guns N’ Roses), Angus Young (AC/DC)",
+    genres:["Rock","Blues","Metal"]
+  },
+  {
+    id:"blues", family:"minor", ref:"aeolian", level:1,
+    name:"Blues Scale",
+    degrees:["1","b3","4","b5","5","b7"], semis:[0,3,5,6,7,10], char:["b5"],
+    mood:"ขม ๆ ขุ่น ๆ แสบ ๆ <b>♭5</b> คือหัวใจของเสียงบลูส์ ทำให้ฟัง<em>“แสบคัน”</em>และมีชีวิตชีวา",
+    usage:"Minor Pentatonic + ♭5 — ใช้ ♭5 เป็น <em>passing note</em> (โน้ตผ่าน) ตอนไล่ขึ้น-ลงระหว่าง 4 กับ 5 อย่าหยุดค้างที่ ♭5 นาน",
+    chordsOver:"บลูส์ 12 ห้อง (I7 – IV7 – V7), m7",
+    tip:"ฝึกลิค 4 → ♭5 → 5 แบบ hammer-on/slide ต่อเนื่อง คือเสียงบลูส์คลาสสิก",
+    listen:"B.B. King, Stevie Ray Vaughan (“Pride and Joy”)",
+    genres:["Blues","Rock","Jazz"]
+  },
+  {
+    id:"dorian", family:"minor", ref:"aeolian", parent:2, level:2,
+    name:"Dorian",
+    degrees:["1","2","b3","4","5","6","b7"], semis:[0,2,3,5,7,9,10], char:["6"],
+    mood:"หม่นแต่มีความสว่างแฝง (มี 6 ปกติ) ดูเท่ ลึกลับ ไม่เศร้าเท่า Aeolian ให้ความรู้สึก<em>“คูล”</em>",
+    usage:"ใช้เหนือคอร์ด minor ใน funk, jazz, rock และเพลงที่วนคอร์ดซ้ำ ๆ (vamp) — <b>6</b> คือโน้ตเอกลักษณ์",
+    chordsOver:"m7, m6, m9 หรือวน i → IV (Am → D)",
+    tip:"วนคอร์ด Am7 → D แล้วเล่น A Dorian เน้นโน้ต F♯ (ตัว 6) จะได้กลิ่นแบบ Santana",
+    listen:"“Oye Como Va” (Santana), “So What” (Miles Davis)",
+    genres:["Jazz","Rock","Blues"]
+  },
+  {
+    id:"phrygian", family:"minor", ref:"aeolian", parent:4, level:2,
+    name:"Phrygian",
+    degrees:["1","b2","b3","4","5","b6","b7"], semis:[0,1,3,5,7,8,10], char:["b2"],
+    mood:"มืด ดุดัน มีกลิ่นสเปน/ตะวันออก จาก <b>♭2</b> ที่อยู่ติดกับ root ทำให้รู้สึก<em>กดดัน คุกคาม</em>",
+    usage:"ใช้ใน metal, flamenco และริฟที่ต้องการความหนัก — เหมาะกับ<em>chugging</em>และ<em>palm-mute</em> บนสาย 6 เปล่า (E Phrygian)",
+    chordsOver:"m หรือ power chord วน i → ♭II (Em → F)",
+    tip:"ตั้งคีย์ E แล้วเล่นสาย 6 เปล่าสลับกับเฟรต 1 (F) แบบ palm-mute — ริฟ metal พื้นฐานที่สุด",
+    listen:"ริฟสไตล์ thrash metal และ flamenco",
+    genres:["Metal","Rock"]
+  },
+  {
+    id:"locrian", family:"minor", ref:"aeolian", parent:11, level:3,
+    name:"Locrian",
+    degrees:["1","b2","b3","4","b5","b6","b7"], semis:[0,1,3,5,6,8,10], char:["b2","b5"],
+    mood:"ไม่มั่นคงที่สุดใน 7 mode เพราะไม่มี 5 ปกติ ฟังแล้ว<em>ลอยไร้ฐาน</em> มืดและหลอน",
+    usage:"ใช้น้อยมากเป็นคีย์หลัก มักใช้เหนือคอร์ด m7♭5 ในแจ๊ส (คอร์ด ii ของคีย์ไมเนอร์) และริฟ metal ที่ต้องการความหลอน",
+    chordsOver:"m7♭5 (เช่น Bm7♭5) หรือ dim",
+    tip:"เรียนหลังจากเข้าใจ mode อื่นแล้ว — ให้คิดว่าเป็น ‘Phrygian ที่ 5 ต่ำลงครึ่งเสียง’",
+    listen:"ริฟ extreme metal บางแนว, แจ๊สเหนือคอร์ด m7♭5",
+    genres:["Metal","Jazz"]
+  },
+  {
+    id:"harmonicMinor", family:"minor", ref:"aeolian", level:2,
+    name:"Harmonic Minor",
+    degrees:["1","2","b3","4","5","b6","7"], semis:[0,2,3,5,7,8,11], char:["7"],
+    mood:"ดราม่า คลาสสิก กลิ่นตะวันออก เพราะ <b>♭6 → 7</b> ห่างกัน 1½ เสียง ให้ความรู้สึก<em>ระทึก</em>",
+    usage:"ใช้ใน neo-classical metal, โซโล่เร็ว ๆ และดนตรีคลาสสิก/อาหรับ — ทำให้คอร์ด V เป็น Major (E7 ในคีย์ A minor) ซึ่งดึงกลับ i ได้แรงมาก",
+    chordsOver:"วน i → V7 (Am → E7), คอร์ด mMaj7",
+    tip:"เล่น Aeolian ปกติ แต่ยกตัว 7 ขึ้นครึ่งเสียง (G → G♯ ในคีย์ A) ฝึกช่วง F → G♯ → A ให้ชิน",
+    listen:"สไตล์ Yngwie Malmsteen และ neo-classical",
+    genres:["Metal","Jazz"]
+  },
+  {
+    id:"melodicMinor", family:"minor", ref:"aeolian", level:3,
+    name:"Melodic Minor",
+    degrees:["1","2","b3","4","5","6","7"], semis:[0,2,3,5,7,9,11], char:["6","7"],
+    mood:"ลื่น ทันสมัย ฉลาด ๆ ขัดหูแค่นิดเดียว ให้ความรู้สึก<em>jazz / prog</em> ที่ดูมีระดับ",
+    usage:"เหมือน Major ที่ลด 3 ลงครึ่งเสียง ใช้ใน jazz fusion และโซโล่ที่ต้องการ tension เหนือคอร์ด minor — <b>6</b> และ <b>7</b> ทำให้ melodic กว่า Aeolian",
+    chordsOver:"mMaj7, m6, m9 (เช่น Am(maj7))",
+    tip:"ในแจ๊สใช้แบบเดียวกันทั้งขาขึ้นและขาลง (ต่างจากแบบคลาสสิกที่ขาลงกลับเป็น Aeolian)",
+    listen:"ภาษาโซโล่ของ jazz fusion",
+    genres:["Jazz","Metal"]
+  },
+
+  /* ---------- SYMMETRICAL ---------- */
+  {
+    id:"wholeTone", family:"sym", ref:"ionian", level:3,
+    name:"Whole Tone",
+    degrees:["1","2","3","#4","#5","b7"], semis:[0,2,4,6,8,10], char:[],
+    mood:"ลอย ฝัน ไร้จุดเกาะ เหนือจริง เหมือน<em>หลุดจากแรงโน้มถ่วง</em> (ทุกโน้ตห่างกันเต็มเสียงเท่ากันหมด)",
+    usage:"ใช้แทรกช่วงสั้น ๆ เหนือคอร์ด dominant ในแจ๊ส (7♯5) เพื่อความลึกลับ แล้ว<em>กลับเข้าคีย์</em>ทันที — มีแค่ 2 ชุดที่ต่างกันจริง ๆ ใน 12 คีย์",
+    chordsOver:"7♯5 (aug7), 7♭5, คอร์ด aug",
+    tip:"บนกีตาร์คือการเลื่อนทีละ 2 เฟรตไปเรื่อย ๆ — ลองเล่น 3 โน้ตต่อสาย แล้วย้ายแพทเทิร์นเดิมขึ้นทีละ 2 เฟรต",
+    listen:"ดนตรีของ Debussy, เสียงประกอบฉาก ‘ฝัน’ ในการ์ตูน",
+    genres:["Jazz"]
+  },
+  {
+    id:"dimWH", family:"sym", ref:"ionian", level:3,
+    name:"Diminished (Whole-Half)",
+    degrees:["1","2","b3","4","b5","#5","6","7"], semis:[0,2,3,5,6,8,9,11], char:[],
+    mood:"ตึงเครียด ระทึก ประหลาด ให้ความรู้สึกเหมือน<em>ฉากไล่ล่า</em>หรือความโกลาหล",
+    usage:"สลับเต็มเสียง-ครึ่งเสียง (W-H) ใช้แทรกสั้น ๆ ใน metal/jazz เหนือคอร์ด dim7 — แพทเทิร์นซ้ำทุก 3 เฟรต (ย้ายขึ้น-ลง 3 เฟรตได้เสียงชุดเดิม)",
+    chordsOver:"dim7 (เช่น Cdim7)",
+    tip:"จำแพทเทิร์น 4 โน้ตบนสายเดียว แล้วย้ายทีละ 3 เฟรต ฟังเหมือน ‘หมุนวน’ ไม่จบ",
+    listen:"ช่วงโซโล่ระทึกใน metal และ bebop",
+    genres:["Metal","Jazz"]
+  },
+  {
+    id:"dimHW", family:"sym", ref:"ionian", level:3,
+    name:"Diminished (Half-Whole)",
+    degrees:["1","b2","#2","3","#4","5","6","b7"], semis:[0,1,3,4,6,7,9,10], char:[],
+    mood:"แจ๊ส ๆ ตึงแบบมีทิศทาง มีทั้ง 3 และ ♯2 (เหมือน ♭3) ให้ความรู้สึก<em>บลูส์ที่ถูกบิด</em>",
+    usage:"สลับครึ่งเสียง-เต็มเสียง (H-W) ใช้เหนือคอร์ด dominant 7♭9 ในแจ๊ส/fusion ก่อนกลับเข้าคอร์ด I",
+    chordsOver:"7♭9, 13♭9 (เช่น G7♭9 → C)",
+    tip:"เล่นทับ V7 ก่อนจบเข้า I จะได้ความตึงก่อนคลี่คลาย — ใช้แค่ 1-2 จังหวะพอ",
+    listen:"ภาษาโซโล่ bebop และ fusion",
+    genres:["Jazz","Metal"]
+  }
+];
+
+const SCALE_BY_ID = {};
+SCALE_DATA.forEach(s => { SCALE_BY_ID[s.id] = s; });
+
+const FAMILIES = ["major","minor","sym"].map(f => ({
+  id:f, ...FAMILY_META[f], scales:SCALE_DATA.filter(s => s.family === f)
+}));
+
+const GENRES = ["All","Rock","Blues","Jazz","Pop","Metal"];
+
+/* =========================================================
+   2. STATE
+   ========================================================= */
+
+const state = {
+  rootIdx:0, filter:"All", selected:null,
+  expanded:{ major:true, minor:true, sym:true },
+  panelMode:null,          /* "scale" | "guide" | null */
+  fbDisplay:"note",        /* "note" | "degree" */
+  fbPos:-1,                /* -1 = ทั้งคอ, else index of position */
+  tempo:"normal"
+};
+const TEMPOS = { slow:{step:0.48, txt:"ช้า"}, normal:{step:0.28, txt:"ปกติ"}, fast:{step:0.16, txt:"เร็ว"} };
+
+/* =========================================================
+   3. THEORY HELPERS
+   ========================================================= */
+
+function prettyNote(n){ return n.charAt(0) + n.slice(1).replace(/#/g,"♯").replace(/b/g,"♭"); }
+function prettyDeg(d){ return d.replace(/#/g,"♯").replace(/b/g,"♭"); }
+function parseNote(n){
+  const L = LETTERS.indexOf(n.charAt(0));
+  let acc = 0;
+  for(const ch of n.slice(1)){ if(ch === "#") acc++; else if(ch === "b") acc--; }
+  return {L, acc};
+}
+function degNum(d){ return parseInt(d.replace(/[^0-9]/g,""), 10); }
+function accStr(a){ return a > 0 ? "#".repeat(a) : "b".repeat(-a); }
+
+/* สะกดชื่อโน้ตตามหลักทฤษฎี (ใช้ตัวอักษรไม่ซ้ำกันตาม degree) เช่น C minor = C D Eb F G Ab Bb */
+function spellNote(rk, deg, semi){
+  const r = parseNote(rk.name);
+  const L = (r.L + degNum(deg) - 1) % 7;
+  const target = (rk.pc + semi) % 12;
+  let diff = ((target - LETTER_PC[L]) % 12 + 12) % 12;
+  if(diff > 6) diff -= 12;
+  if(Math.abs(diff) > 2) return (rk.flat ? NOTES_FLAT : NOTES_SHARP)[target];
+  return LETTERS[L] + accStr(diff);
+}
+function simpleName(pc, rk){ return (rk.flat ? NOTES_FLAT : NOTES_SHARP)[pc]; }
+function isAwkward(n){
+  const p = parseNote(n);
+  return Math.abs(p.acc) >= 2 || ["E#","B#","Cb","Fb"].indexOf(n) !== -1;
+}
+
+function scaleCtx(sc){
+  const rk = ROOT_KEYS[state.rootIdx];
+  const spelled = sc.degrees.map((d,i) => spellNote(rk, d, sc.semis[i]));
+  const pcs = sc.semis.map(s => (rk.pc + s) % 12);
+  const charDegs = new Set(sc.char || []);
+  const nameByPc = {}, degByPc = {}, charPc = new Set();
+  pcs.forEach((pc,i) => {
+    nameByPc[pc] = spelled[i];
+    degByPc[pc]  = sc.degrees[i];
+    if(charDegs.has(sc.degrees[i])) charPc.add(pc);
+  });
+  return { rk, spelled, pcs, nameByPc, degByPc, charPc, charDegs, fam:FAMILY_META[sc.family] };
+}
+
+function stepPattern(semis){
+  const out = [];
+  for(let i = 0; i < semis.length; i++){
+    const next = i + 1 < semis.length ? semis[i+1] : 12;
+    out.push(next - semis[i]);
+  }
+  return out;
+}
+
+const TRIAD_Q = { "4,7":["","maj"], "3,7":["m","min"], "3,6":["dim","dim"], "4,8":["aug","aug"] };
+const SEV_Q   = { "4,7,11":"maj7", "4,7,10":"7", "3,7,10":"m7", "3,6,10":"m7♭5",
+                  "3,6,9":"dim7", "3,7,11":"m(maj7)", "4,8,11":"maj7♯5", "4,8,10":"7♯5" };
+const ROMAN = ["I","II","III","IV","V","VI","VII"];
+
+function diatonicChords(sc, ctx){
+  if(sc.semis.length !== 7) return null;
+  const s = sc.semis, out = [];
+  for(let i = 0; i < 7; i++){
+    const n = j => s[(i + j) % 7] + (i + j >= 7 ? 12 : 0);
+    const r = n(0), t = n(2) - r, f = n(4) - r, sv = n(6) - r;
+    const tq = TRIAD_Q[t + "," + f] || ["?","?"];
+    const sq = SEV_Q[t + "," + f + "," + sv] || "";
+    const deg = sc.degrees[i];
+    const acc = prettyDeg(deg.replace(/[0-9]/g,""));
+    let rn = ROMAN[degNum(deg) - 1];
+    if(tq[1] === "min" || tq[1] === "dim") rn = rn.toLowerCase();
+    if(tq[1] === "dim") rn += "°";
+    if(tq[1] === "aug") rn += "+";
+    const nm = prettyNote(ctx.spelled[i]);
+    out.push({
+      rn: acc + rn,
+      triad: nm + tq[0],
+      seventh: sq ? nm + sq : "",
+      tMidi: [r, r + t, r + f],
+      sMidi: [r, r + t, r + f, r + sv]
+    });
+  }
+  return out;
+}
+
+/* ตำแหน่งบนคอ: เริ่มจากโน้ตแต่ละตัวในสเกลบนสาย 6 (E ต่ำ) */
+function getPositions(sc, rootPC){
+  const rf = ((rootPC - 4) % 12 + 12) % 12;
+  return sc.semis.map((s,i) => {
+    let f = rf + s;
+    if(f > 14) f -= 12;
+    return { i, f, a:Math.max(0, f - 1), b:Math.min(24, f + 4), deg:sc.degrees[i] };
+  });
+}
+
+/* =========================================================
+   4. LAYOUT CONSTANTS & DOM
+   ========================================================= */
+
+const ROOT_W = 216, ROOT_H = 74;
+const FAM_W  = 290, FAM_H  = 72;
+const LEAF_W = 340, LEAF_H = 44;
+const COL_ROOT = 0, COL_FAM = 400, COL_LEAF = 800, ROW_GAP = 58;
+
+const svg        = document.getElementById("tree");
+const vp         = document.getElementById("viewport");
+const panel      = document.getElementById("panel");
+const panelBody  = document.getElementById("panelBody");
+const panelClose = document.getElementById("panelClose");
+const rootSelect = document.getElementById("rootKey");
+const filterChips= document.getElementById("filterChips");
+
+function svgEl(tag, attrs){
+  const el = document.createElementNS(NS, tag);
+  if(attrs){
+    for(const k in attrs){
+      if(k === "text") el.textContent = attrs[k];
+      else el.setAttribute(k, attrs[k]);
+    }
+  }
+  return el;
+}
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+/* =========================================================
+   5. VIEW (PAN / ZOOM)
+   ========================================================= */
+
+const view = { x:0, y:0, k:1 };
+let userInteracted = false;
+
+function applyView(animate){
+  vp.style.transition = animate ? "transform .38s cubic-bezier(.22,.82,.3,1)" : "none";
+  vp.style.transform  = "translate(" + view.x + "px," + view.y + "px) scale(" + view.k + ")";
+}
+
+function computeLayout(){
+  const pos = {};
+  let row = 0;
+  const famYs = [];
+  FAMILIES.forEach(fam => {
+    if(state.expanded[fam.id]){
+      const ys = [];
+      fam.scales.forEach(sc => {
+        const y = row * ROW_GAP;
+        pos[sc.id] = { x:COL_LEAF, y };
+        ys.push(y); row++;
+      });
+      row += 0.35; /* ช่องว่างเล็กน้อยระหว่างกลุ่ม */
+      const cy = (ys[0] + ys[ys.length - 1]) / 2;
+      pos[fam.id] = { x:COL_FAM, y:cy };
+      famYs.push(cy);
+    } else {
+      const y = row * ROW_GAP;
+      pos[fam.id] = { x:COL_FAM, y };
+      famYs.push(y); row += 1.4;
+    }
+  });
+  const rootY = famYs.reduce((a,b) => a + b, 0) / famYs.length;
+  pos.root = { x:COL_ROOT, y:rootY };
+  Object.keys(pos).forEach(k => { pos[k].y -= rootY; });
+  return pos;
+}
+
+function fitView(animate){
+  if(!svg.clientWidth || !svg.clientHeight) return;
+  const pos = computeLayout();
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  function add(x, y, w, h){
+    minX = Math.min(minX, x - w/2); maxX = Math.max(maxX, x + w/2);
+    minY = Math.min(minY, y - h/2); maxY = Math.max(maxY, y + h/2);
+  }
+  add(pos.root.x, pos.root.y, ROOT_W, ROOT_H);
+  FAMILIES.forEach(fam => {
+    add(pos[fam.id].x, pos[fam.id].y, FAM_W, FAM_H);
+    if(state.expanded[fam.id]) fam.scales.forEach(sc => add(pos[sc.id].x, pos[sc.id].y, LEAF_W, LEAF_H));
+  });
+  const pad = 40;
+  const cw = svg.clientWidth, ch = svg.clientHeight;
+  const bw = Math.max(maxX - minX, 1), bh = Math.max(maxY - minY, 1);
+  let k = Math.min((cw - pad*2) / bw, (ch - pad*2) / bh);
+  k = clamp(k, 0.28, 1.25);
+  view.k = k;
+  view.x = cw/2 - ((minX + maxX)/2) * k;
+  view.y = ch/2 - ((minY + maxY)/2) * k;
+  applyView(animate);
+}
+
+/* =========================================================
+   6. TREE RENDERING
+   ========================================================= */
+
+function makeLink(x1, y1, x2, y2, color, width, opacity){
+  const mx = (x1 + x2) / 2;
+  const p = svgEl("path", {
+    d:"M" + x1 + "," + y1 + " C" + mx + "," + y1 + " " + mx + "," + y2 + " " + x2 + "," + y2,
+    fill:"none", stroke:color, "stroke-width":width, "stroke-linecap":"round", opacity
+  });
+  p.classList.add("link");
+  return p;
+}
+
+function matchesFilter(sc){ return state.filter === "All" || sc.genres.indexOf(state.filter) !== -1; }
+
+function renderTree(){
+  const pos = computeLayout();
+  vp.innerHTML = "";
+
+  FAMILIES.forEach(fam => {
+    const fp = pos[fam.id], rp = pos.root;
+    const l1 = makeLink(rp.x + ROOT_W/2, rp.y, fp.x - FAM_W/2, fp.y, fam.color, 2.2, 0.85);
+    if(state.filter !== "All" && !fam.scales.some(matchesFilter)) l1.classList.add("dimmed");
+    vp.appendChild(l1);
+    if(state.expanded[fam.id]){
+      fam.scales.forEach(sc => {
+        const sp = pos[sc.id];
+        const l2 = makeLink(fp.x + FAM_W/2, fp.y, sp.x - LEAF_W/2, sp.y, fam.color, 1.5, 0.42);
+        if(!matchesFilter(sc)) l2.classList.add("dimmed");
+        vp.appendChild(l2);
+      });
+    }
+  });
+
+  /* ROOT */
+  const rk = ROOT_KEYS[state.rootIdx];
+  const rootG = svgEl("g", { class:"node node-root", transform:"translate(" + pos.root.x + "," + pos.root.y + ")" });
+  rootG.appendChild(svgEl("rect", { x:-ROOT_W/2, y:-ROOT_H/2, width:ROOT_W, height:ROOT_H, rx:20, stroke:"#3b5372", "stroke-width":1.6 }));
+  rootG.appendChild(svgEl("text", { x:0, y:-8, "text-anchor":"middle", fill:"#ffffff", "font-size":16.5, "font-weight":800, text:"Music Scales & Mood" }));
+  rootG.appendChild(svgEl("text", { x:0, y:14, "text-anchor":"middle", fill:"#9fb6d1", "font-size":11, "font-weight":600,
+    text:"Root: " + prettyNote(rk.name) + "  •  " + (state.filter === "All" ? "ทุกแนวเพลง" : state.filter) }));
+  rootG.appendChild(svgEl("text", { x:0, y:30, "text-anchor":"middle", fill:"#5f7a9a", "font-size":9.5, text:"คลิกเพื่อกาง / พับทั้งหมด" }));
+  rootG.addEventListener("click", () => {
+    if(didDrag) return;
+    const allOpen = FAMILIES.every(f => state.expanded[f.id]);
+    FAMILIES.forEach(f => { state.expanded[f.id] = !allOpen; });
+    renderTree(); fitView(true);
+  });
+  vp.appendChild(rootG);
+
+  /* FAMILIES */
+  FAMILIES.forEach(fam => {
+    const p = pos[fam.id];
+    const isOpen = state.expanded[fam.id];
+    const dim = state.filter !== "All" && !fam.scales.some(matchesFilter);
+    const g = svgEl("g", { class:"node node-fam" + (dim ? " dimmed" : ""), transform:"translate(" + p.x + "," + p.y + ")" });
+    g.appendChild(svgEl("rect", { x:-FAM_W/2, y:-FAM_H/2, width:FAM_W, height:FAM_H, rx:16,
+      fill:fam.color, "fill-opacity":0.11, stroke:fam.color, "stroke-opacity":0.75, "stroke-width":1.6 }));
+    const chev = isOpen ? "M-6,-3.5 L6,-3.5 L0,4.5 Z" : "M-4,-6 L5,0 L-4,6 Z";
+    g.appendChild(svgEl("path", { d:chev, transform:"translate(" + (-FAM_W/2 + 21) + ",0)", fill:fam.color, "fill-opacity":0.9 }));
+    g.appendChild(svgEl("text", { x:-FAM_W/2 + 38, y:-6, "text-anchor":"start", fill:fam.color, class:"fam-label", text:fam.label }));
+    g.appendChild(svgEl("text", { x:-FAM_W/2 + 38, y:14, "text-anchor":"start", fill:"#8ea3bd", class:"fam-sub", text:fam.sub }));
+    g.appendChild(svgEl("text", { x:FAM_W/2 - 16, y:-6, "text-anchor":"end", fill:"#5f7a9a", "font-size":10, "font-weight":700, text:fam.scales.length + " สเกล" }));
+    g.addEventListener("click", () => {
+      if(didDrag) return;
+      state.expanded[fam.id] = !state.expanded[fam.id];
+      renderTree();
+    });
+    vp.appendChild(g);
+  });
+
+  /* LEAVES */
+  FAMILIES.forEach(fam => {
+    if(!state.expanded[fam.id]) return;
+    fam.scales.forEach(sc => {
+      const p = pos[sc.id];
+      const isSel = state.selected && state.selected.id === sc.id && state.panelMode === "scale";
+      const dim = !matchesFilter(sc);
+      const g = svgEl("g", { class:"node node-leaf" + (isSel ? " selected" : "") + (dim ? " dimmed" : ""),
+        transform:"translate(" + p.x + "," + p.y + ")" });
+      g.appendChild(svgEl("rect", { x:-LEAF_W/2, y:-LEAF_H/2, width:LEAF_W, height:LEAF_H, rx:12,
+        fill:"#0d1725", stroke:fam.color, "stroke-opacity":0.5, "stroke-width":1.4 }));
+      /* level dots */
+      for(let i = 0; i < 3; i++){
+        g.appendChild(svgEl("circle", { cx:-LEAF_W/2 + 14, cy:-9 + i * 9, r:2.6,
+          fill: i < sc.level ? fam.color : "#22344a" }));
+      }
+      g.appendChild(svgEl("text", { x:-LEAF_W/2 + 26, y:4.5, "text-anchor":"start", class:"leaf-name", text:sc.name }));
+      g.appendChild(svgEl("text", { x:LEAF_W/2 - 14, y:4, "text-anchor":"end", fill:fam.color, "fill-opacity":0.85,
+        class:"leaf-deg", text:sc.degrees.map(prettyDeg).join(" ") }));
+      g.addEventListener("click", () => { if(didDrag) return; selectScale(sc.id); });
+      vp.appendChild(g);
+    });
+  });
+}
+
+/* =========================================================
+   7. PAN / ZOOM INTERACTION
+   ========================================================= */
+
+const pointers = new Map();
+let panStart = null, pinchStart = null, didDrag = false;
+
+svg.addEventListener("pointerdown", e => {
+  if(e.pointerType === "mouse" && e.button !== 0) return;
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if(pointers.size === 1){
+    panStart = { x:e.clientX, y:e.clientY, vx:view.x, vy:view.y };
+    didDrag = false;
+  } else if(pointers.size === 2){
+    const pts = Array.from(pointers.values());
+    const rect = svg.getBoundingClientRect();
+    const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+    pinchStart = {
+      dist:Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+      k:view.k, rect,
+      wx:(cx - rect.left - view.x) / view.k,
+      wy:(cy - rect.top  - view.y) / view.k
+    };
+    panStart = null;
+  }
+});
+
+window.addEventListener("pointermove", e => {
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId, { x:e.clientX, y:e.clientY });
+  if(pointers.size === 2 && pinchStart){
+    const pts = Array.from(pointers.values());
+    const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+    const k = clamp(pinchStart.k * dist / pinchStart.dist, 0.25, 2.6);
+    const rect = pinchStart.rect;
+    const mx = (pts[0].x + pts[1].x) / 2 - rect.left;
+    const my = (pts[0].y + pts[1].y) / 2 - rect.top;
+    view.k = k; view.x = mx - pinchStart.wx * k; view.y = my - pinchStart.wy * k;
+    didDrag = true; userInteracted = true; applyView(false);
+    return;
+  }
+  if(pointers.size === 1 && panStart){
+    const dx = e.clientX - panStart.x, dy = e.clientY - panStart.y;
+    if(Math.abs(dx) + Math.abs(dy) > 5) didDrag = true;
+    if(didDrag){
+      view.x = panStart.vx + dx; view.y = panStart.vy + dy;
+      userInteracted = true; applyView(false);
+    }
+  }
+});
+
+function endPointer(e){
+  pointers.delete(e.pointerId);
+  if(pointers.size < 2) pinchStart = null;
+  if(pointers.size === 0){
+    panStart = null;
+    setTimeout(() => { didDrag = false; }, 0);
+  } else if(pointers.size === 1){
+    const p = Array.from(pointers.values())[0];
+    panStart = { x:p.x, y:p.y, vx:view.x, vy:view.y };
+  }
+}
+window.addEventListener("pointerup", endPointer);
+window.addEventListener("pointercancel", endPointer);
+
+svg.addEventListener("wheel", e => {
+  e.preventDefault();
+  const rect = svg.getBoundingClientRect();
+  const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+  const wx = (sx - view.x) / view.k, wy = (sy - view.y) / view.k;
+  const k = clamp(view.k * Math.exp(-e.deltaY * 0.0016), 0.25, 2.6);
+  view.k = k; view.x = sx - wx * k; view.y = sy - wy * k;
+  userInteracted = true; applyView(false);
+}, { passive:false });
+
+/* =========================================================
+   8. AUDIO (Web Audio API)
+   ========================================================= */
+
+let audioCtx = null;
+let activeOsc = [];
+let playTimers = [];
+let isPlaying = false;
+
+function getAudio(){
+  if(!audioCtx){
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audioCtx = new AC();
+  }
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+function midiToFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+function playNote(midi, delay, dur, vol){
+  delay = delay || 0; dur = dur || 0.55; vol = vol || 0.2;
+  let ctx;
+  try { ctx = getAudio(); } catch(err){ return; }
+  const t0 = ctx.currentTime + delay;
+  const f  = midiToFreq(midi);
+  const gain = ctx.createGain();
+  const filt = ctx.createBiquadFilter();
+  filt.type = "lowpass"; filt.Q.value = 1.2;
+  filt.frequency.setValueAtTime(Math.min(6000, f * 10), t0);
+  filt.frequency.exponentialRampToValueAtTime(Math.max(350, f * 2.2), t0 + dur);
+  const o1 = ctx.createOscillator(); o1.type = "sawtooth"; o1.frequency.value = f;
+  const o2 = ctx.createOscillator(); o2.type = "triangle"; o2.frequency.value = f * 1.004;
+  const o2g = ctx.createGain(); o2g.gain.value = 0.65;
+  o1.connect(filt); o2.connect(o2g); o2g.connect(filt); filt.connect(gain); gain.connect(ctx.destination);
+  gain.gain.setValueAtTime(0.0001, t0);
+  gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.016);
+  gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o1.start(t0); o2.start(t0);
+  o1.stop(t0 + dur + 0.06); o2.stop(t0 + dur + 0.06);
+  [o1, o2].forEach(o => {
+    activeOsc.push(o);
+    o.onended = () => { activeOsc = activeOsc.filter(x => x !== o); };
+  });
+}
+
+function playChord(midis){
+  midis.forEach((m, i) => playNote(m, i * 0.03, 1.4, 0.11));
+}
+
+function stopAll(){
+  playTimers.forEach(clearTimeout); playTimers = [];
+  activeOsc.forEach(o => { try { o.stop(); } catch(e){} });
+  activeOsc = [];
+  isPlaying = false;
+  document.querySelectorAll(".note-item.playing").forEach(el => el.classList.remove("playing"));
+  const btn = document.getElementById("playBtn");
+  if(btn){ btn.classList.remove("playing"); btn.innerHTML = "▶ &nbsp;เล่นสเกลขึ้น-ลง"; }
+}
+
+function playScale(sc){
+  stopAll();
+  const rk = ROOT_KEYS[state.rootIdx];
+  const base = 48 + rk.pc;                       /* C3 = 48 */
+  const n = sc.semis.length;
+  const upIdx = sc.semis.map((_, i) => i).concat([0]);
+  const upMidi = sc.semis.map(s => base + s).concat([base + 12]);  /* จบที่ root ระดับเสียงสูงขึ้น 1 ออกเทฟ */
+  const seqIdx  = upIdx.concat(upIdx.slice(0, -1).reverse());
+  const seqMidi = upMidi.concat(upMidi.slice(0, -1).reverse());
+  const step = TEMPOS[state.tempo].step;
+  isPlaying = true;
+
+  const btn = document.getElementById("playBtn");
+  if(btn){ btn.classList.add("playing"); btn.innerHTML = "■ &nbsp;หยุด"; }
+
+  seqMidi.forEach((m, i) => {
+    playNote(m, i * step, Math.max(0.35, step * 1.9), 0.17);
+    playTimers.push(setTimeout(() => {
+      document.querySelectorAll(".note-item.playing").forEach(el => el.classList.remove("playing"));
+      const el = document.querySelector('.note-item[data-i="' + seqIdx[i] + '"]');
+      if(el) el.classList.add("playing");
+    }, i * step * 1000));
+  });
+  playTimers.push(setTimeout(stopAll, seqMidi.length * step * 1000 + 300));
+  void n;
+}
+
+/* =========================================================
+   9. FRETBOARD BUILDER
+   ========================================================= */
+
+const STRINGS = [
+  { label:"e", open:64 },  /* สาย 1 (เสียงสูงสุด) */
+  { label:"B", open:59 },
+  { label:"G", open:55 },
+  { label:"D", open:50 },
+  { label:"A", open:45 },
+  { label:"E", open:40 }   /* สาย 6 (เสียงต่ำสุด) */
+];
+const FB = { FRETS:24, LEFT:34, CELL:30, TOP:28, ROW:32 };
+
+function buildFretboard(sc, ctx, win){
+  const { FRETS, LEFT, CELL, TOP, ROW } = FB;
+  const W = LEFT + (FRETS + 1) * CELL + 12;
+  const H = TOP + 6 * ROW + 22;
+  const rootPC = ctx.rk.pc;
+  const scaleSet = new Set(ctx.pcs);
+  const famColor = ctx.fam.color;
+
+  let out = '<svg class="fb-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" xmlns="' + NS + '">';
+  out += '<rect x="0" y="0" width="' + W + '" height="' + H + '" rx="10" fill="#0b1220"/>';
+
+  /* position window */
+  if(win){
+    const x1 = LEFT + win.a * CELL, x2 = LEFT + (win.b + 1) * CELL;
+    out += '<rect x="' + x1 + '" y="' + (TOP - 4) + '" width="' + (x2 - x1) + '" height="' + (6 * ROW + 8) + '" rx="8" fill="rgba(255,209,102,.07)" stroke="rgba(255,209,102,.45)" stroke-dasharray="4 4"/>';
+  }
+
+  /* fret numbers */
+  const markers = [3,5,7,9,12,15,17,19,21,24];
+  for(let f = 0; f <= FRETS; f++){
+    const cx = LEFT + f * CELL + CELL / 2;
+    const mk = markers.indexOf(f) !== -1;
+    out += '<text x="' + cx + '" y="18" text-anchor="middle" font-size="' + (mk ? 10 : 8.5) + '" fill="' + (mk ? "#7b93b0" : "#33465e") + '" font-family="sans-serif" font-weight="700">' + f + '</text>';
+  }
+
+  /* inlay dots */
+  const midY = TOP + 3 * ROW;
+  [3,5,7,9,15,17,19,21].forEach(f => {
+    out += '<circle cx="' + (LEFT + f * CELL + CELL/2) + '" cy="' + midY + '" r="4" fill="#16233a"/>';
+  });
+  [12,24].forEach(f => {
+    const cx = LEFT + f * CELL + CELL/2;
+    out += '<circle cx="' + cx + '" cy="' + (TOP + 1.5 * ROW + ROW/2 - ROW/2) + '" r="4" fill="#16233a"/>';
+    out += '<circle cx="' + cx + '" cy="' + (TOP + 4.5 * ROW + ROW/2 - ROW/2) + '" r="4" fill="#16233a"/>';
+  });
+
+  /* strings */
+  for(let i = 0; i < 6; i++){
+    const y = TOP + i * ROW + ROW / 2;
+    out += '<line x1="' + LEFT + '" y1="' + y + '" x2="' + (LEFT + (FRETS + 1) * CELL) + '" y2="' + y + '" stroke="#33475f" stroke-width="' + (0.9 + i * 0.22) + '"/>';
+    out += '<text x="' + (LEFT - 22) + '" y="' + (y + 4) + '" text-anchor="middle" font-size="10" fill="#7b93b0" font-family="sans-serif" font-weight="700">' + STRINGS[i].label + '</text>';
+    out += '<text x="' + (LEFT - 9) + '" y="' + (y + 3.5) + '" text-anchor="middle" font-size="8" fill="#40536e" font-family="sans-serif">' + (i + 1) + '</text>';
+  }
+
+  /* fret wires (เฟรต 0 = สายเปล่า, เส้นหนา = nut) */
+  for(let f = 1; f <= FRETS + 1; f++){
+    const x = LEFT + f * CELL;
+    const isNut = (f === 1);
+    out += '<line x1="' + x + '" y1="' + TOP + '" x2="' + x + '" y2="' + (TOP + 6 * ROW) + '" stroke="' + (isNut ? "#8fa8c4" : "#1d2b3b") + '" stroke-width="' + (isNut ? 3 : 1) + '"/>';
+  }
+
+  /* note dots */
+  for(let i = 0; i < 6; i++){
+    const openMidi = STRINGS[i].open;
+    const openPC = openMidi % 12;
+    const y = TOP + i * ROW + ROW / 2;
+    for(let f = 0; f <= FRETS; f++){
+      const pc = (openPC + f) % 12;
+      if(!scaleSet.has(pc)) continue;
+      const cx = LEFT + f * CELL + CELL / 2;
+      const isRoot = (pc === rootPC);
+      const isChar = !isRoot && ctx.charPc.has(pc);
+      let fill, stroke, txtColor, r;
+      if(isRoot){ fill = "#ffd166"; stroke = "#ffe9a8"; txtColor = "#1a1305"; r = 12; }
+      else if(isChar){ fill = "#ff5d8f"; stroke = "#ffb3cc"; txtColor = "#2a0410"; r = 12; }
+      else { fill = "#1b2c42"; stroke = famColor; txtColor = "#cfe0f0"; r = 11; }
+      const inWin = !win || (f >= win.a && f <= win.b);
+      const label = state.fbDisplay === "degree" ? prettyDeg(ctx.degByPc[pc]) : prettyNote(ctx.nameByPc[pc]);
+      out += '<g class="fb-dot" data-act="note" data-midi="' + (openMidi + f) + '" style="cursor:pointer" opacity="' + (inWin ? 1 : 0.16) + '">';
+      out += '<circle cx="' + cx + '" cy="' + y + '" r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.2"/>';
+      out += '<text x="' + cx + '" y="' + (y + 3.4) + '" text-anchor="middle" font-size="' + (label.length > 2 ? 8 : 9.5) + '" font-weight="700" fill="' + txtColor + '" pointer-events="none" font-family="sans-serif">' + label + '</text>';
+      out += '</g>';
+    }
+  }
+  out += '</svg>';
+  return out;
+}
+
+function fbSectionHTML(sc, ctx){
+  const positions = getPositions(sc, ctx.rk.pc);
+  const win = state.fbPos >= 0 ? positions[state.fbPos] : null;
+
+  let h = '<div class="ctrl-line"><span class="seg-label">แสดงบนจุด:</span><div class="seg">' +
+          '<button data-act="disp" data-v="note" class="' + (state.fbDisplay === "note" ? "on" : "") + '">ชื่อโน้ต</button>' +
+          '<button data-act="disp" data-v="degree" class="' + (state.fbDisplay === "degree" ? "on" : "") + '">ตัวเลข Interval</button>' +
+          '</div></div>';
+  h += '<div class="ctrl-line"><span class="seg-label">ตำแหน่งฝึก:</span><div class="seg">' +
+       '<button data-act="pos" data-v="-1" class="' + (state.fbPos === -1 ? "on" : "") + '">ทั้งคอ</button>';
+  positions.forEach((p, i) => {
+    h += '<button data-act="pos" data-v="' + i + '" class="' + (state.fbPos === i ? "on" : "") + '" title="เริ่มที่โน้ต ' + prettyDeg(p.deg) + ' บนสาย 6">' +
+         (i + 1) + '</button>';
+  });
+  h += '</div></div>';
+  if(win){
+    h += '<div class="sec-note" style="margin:-2px 0 8px;">ตำแหน่ง ' + (state.fbPos + 1) + ' — เฟรต ' + win.a + '–' + win.b +
+         ' (เริ่มจากโน้ต <b style="color:#ffd166">' + prettyDeg(win.deg) + '</b> บนสาย 6) ฝึกเล่นเฉพาะในกรอบนี้ ขึ้นจากสาย 6 ไปสาย 1 แล้วไล่กลับ</div>';
+  }
+  h += '<div class="fb-wrap" id="fbWrap">' + buildFretboard(sc, ctx, win) + '</div>';
+  h += '<div class="legend">' +
+       '<span><i class="swatch" style="background:#ffd166"></i>Root (' + prettyNote(ctx.spelled[0]) + ')</span>' +
+       '<span><i class="swatch" style="background:#ff5d8f"></i>โน้ตเอกลักษณ์</span>' +
+       '<span><i class="swatch" style="background:#1b2c42;border:1px solid ' + ctx.fam.color + '"></i>โน้ตในสเกล</span>' +
+       '</div>';
+  h += '<div class="sec-note">💡 แตะจุดโน้ตเพื่อฟังเสียง • ตัวเลขด้านบน = เลขเฟรต (0 = สายเปล่า) • ตัวเลขเล็กข้างตัวอักษร = เลขสาย</div>';
+  return h;
+}
+
+function refreshFretboard(){
+  const sc = state.selected;
+  const sec = document.getElementById("fbSec");
+  if(!sc || !sec) return;
+  const ctx = scaleCtx(sc);
+  sec.innerHTML = fbSectionHTML(sc, ctx);
+  scrollFretboard(sc, ctx);
+}
+function scrollFretboard(sc, ctx){
+  const wrap = document.getElementById("fbWrap");
+  if(!wrap) return;
+  if(state.fbPos < 0){ wrap.scrollLeft = 0; return; }
+  const p = getPositions(sc, ctx.rk.pc)[state.fbPos];
+  wrap.scrollLeft = Math.max(0, FB.LEFT + p.a * FB.CELL - 40);
+}
+
+/* =========================================================
+   10. SIDE PANEL — SCALE
+   ========================================================= */
+
+function renderScalePanel(sc){
+  const ctx = scaleCtx(sc);
+  const { rk, spelled, fam } = ctx;
+  const refSc = SCALE_BY_ID[sc.ref];
+  const added   = sc.semis.filter(s => refSc.semis.indexOf(s) === -1);
+  const removed = refSc.semis.filter(s => sc.semis.indexOf(s) === -1);
+  const lv = LEVELS[sc.level];
+
+  let html = "";
+  html += '<span class="p-fam" style="color:' + fam.color + '">' + fam.label + '</span>';
+  html += '<h2>' + prettyNote(spelled[0]) + ' ' + sc.name + '</h2>';
+  html += '<div class="p-rootline">คีย์ <b>' + prettyNote(rk.name) + '</b> &nbsp;•&nbsp; ' + sc.degrees.length + ' โน้ต &nbsp;•&nbsp; ' + sc.genres.join(" / ") + '</div>';
+  html += '<span class="level ' + lv.cls + '">' + lv.txt + '</span>';
+
+  /* PLAY */
+  html += '<div class="play-row"><button class="play-btn" id="playBtn" data-act="play">▶ &nbsp;เล่นสเกลขึ้น-ลง</button></div>';
+  html += '<div class="ctrl-line" style="margin-top:-12px;margin-bottom:20px;"><span class="seg-label">ความเร็ว:</span><div class="seg">';
+  Object.keys(TEMPOS).forEach(k => {
+    html += '<button data-act="tempo" data-v="' + k + '" class="' + (state.tempo === k ? "on" : "") + '">' + TEMPOS[k].txt + '</button>';
+  });
+  html += '</div></div>';
+
+  /* FORMULA + STEPS */
+  html += '<div class="sec"><h3>สูตร Interval &amp; ระยะห่าง</h3><div class="deg-row">';
+  const steps = stepPattern(sc.semis);
+  sc.degrees.forEach((d, i) => {
+    let cls = "deg-chip";
+    if(i === 0) cls += " root"; else if(ctx.charDegs.has(d)) cls += " char";
+    html += '<span class="' + cls + '">' + prettyDeg(d) + '</span>';
+    const st = steps[i];
+    const lbl = st === 1 ? "H" : st === 2 ? "W" : st === 3 ? "1½" : st + "H";
+    html += '<span class="step ' + (st === 1 ? "h" : st >= 3 ? "w3" : "") + '" title="' + st + ' เฟรต">' + lbl + '</span>';
+  });
+  html += '<span class="deg-chip root">1</span>';
+  html += '</div><div class="sec-note">W = เต็มเสียง (2 เฟรต) • H = ครึ่งเสียง (1 เฟรต) • 1½ = 3 เฟรต — แพทเทิร์น: <b style="color:#cfe0f0">' +
+          steps.map(s => s === 1 ? "H" : s === 2 ? "W" : s === 3 ? "1½" : s).join(" – ") + '</b></div></div>';
+
+  /* NOTE NAMES */
+  html += '<div class="sec"><h3>โน้ตจริงในคีย์ ' + prettyNote(rk.name) + '</h3><div class="note-grid">';
+  sc.semis.forEach((s, i) => {
+    let cls = "note-item";
+    if(i === 0) cls += " n-root"; else if(ctx.charDegs.has(sc.degrees[i])) cls += " n-char";
+    const nm = spelled[i];
+    const enh = isAwkward(nm) ? '<span class="enh">= ' + prettyNote(simpleName(ctx.pcs[i], rk)) + '</span>' : "";
+    html += '<div class="' + cls + '" data-i="' + i + '"><span class="nm">' + prettyNote(nm) + '</span><span class="dg">' + prettyDeg(sc.degrees[i]) + '</span>' + enh + '</div>';
+  });
+  html += '</div>';
+  if(sc.parent !== undefined && sc.id !== "ionian"){
+    const ppc = (rk.pc - sc.parent + 12) % 12;
+    html += '<div class="sec-note">🔗 ใช้โน้ตชุดเดียวกับ <b style="color:#ffd166">' + prettyNote(MAJOR_KEY_NAMES[ppc]) + ' Major</b> แต่ให้ <b style="color:#ffd166">' +
+            prettyNote(spelled[0]) + '</b> เป็นจุดศูนย์กลาง (mode ที่ ' + ({0:1,2:2,4:3,5:4,7:5,9:6,11:7})[sc.parent] + ' ของ Major)</div>';
+  }
+  if(sc.id === "ionian"){
+    html += '<div class="sec-note">🔗 Relative minor: <b style="color:#4aa8ff">' + prettyNote(spellNote(rk, "6", 9)) + ' Aeolian</b> — โน้ตชุดเดียวกันทุกตัว</div>';
+  }
+  if(sc.id === "aeolian"){
+    html += '<div class="sec-note">🔗 Relative major: <b style="color:#f2b544">' + prettyNote(spellNote(rk, "b3", 3)) + ' Ionian</b> — โน้ตชุดเดียวกันทุกตัว</div>';
+  }
+  if(sc.id === "minorPent"){
+    html += '<div class="sec-note">🔗 โน้ตชุดเดียวกับ <b style="color:#f2b544">' + prettyNote(spellNote(rk, "b3", 3)) + ' Major Pentatonic</b> — รูปนิ้วเดียวกัน</div>';
+  }
+  if(sc.id === "majorPent"){
+    html += '<div class="sec-note">🔗 โน้ตชุดเดียวกับ <b style="color:#4aa8ff">' + prettyNote(spellNote(rk, "6", 9)) + ' Minor Pentatonic</b> — รูปนิ้วเดียวกัน</div>';
+  }
+  html += '</div>';
+
+  /* DIFF */
+  html += '<div class="sec"><h3>จุดต่างเทียบกับ ' + refSc.name + '</h3><div class="diff-row">';
+  if(added.length === 0 && removed.length === 0){
+    html += '<div class="diff-empty">นี่คือสเกลอ้างอิง (Base) ของกลุ่ม — สเกลอื่นในกลุ่มจะถูกเทียบกับตัวนี้</div>';
+  } else {
+    added.forEach(s => {
+      const i = sc.semis.indexOf(s);
+      html += '<span class="pill pill-add">+ ' + prettyDeg(sc.degrees[i]) + ' &nbsp;(' + prettyNote(spelled[i]) + ')</span>';
+    });
+    removed.forEach(s => {
+      const i = refSc.semis.indexOf(s);
+      html += '<span class="pill pill-rem">− ' + prettyDeg(refSc.degrees[i]) + ' &nbsp;(' + prettyNote(spellNote(rk, refSc.degrees[i], s)) + ')</span>';
+    });
+  }
+  html += '</div><div class="sec-note">ชมพู = โน้ตที่เพิ่ม/เปลี่ยนเข้ามา • ขีดฆ่า = โน้ตที่หายไปเมื่อเทียบกับสเกลอ้างอิง</div></div>';
+
+  /* CHORDS */
+  const chords = diatonicChords(sc, ctx);
+  html += '<div class="sec"><h3>คอร์ดที่เข้ากับสเกลนี้</h3>';
+  if(chords){
+    html += '<div class="chord-grid">';
+    chords.forEach((c, i) => {
+      html += '<div class="chord' + (i === 0 ? " c-root" : "") + '"><span class="rn">' + c.rn + '</span>' +
+              '<button data-act="chord" data-c="' + i + '" data-t="3">' + c.triad + '</button>' +
+              (c.seventh ? '<button class="c7" data-act="chord" data-c="' + i + '" data-t="4">' + c.seventh + '</button>' : "") +
+              '</div>';
+    });
+    html += '</div><div class="sec-note">แตะเพื่อฟังเสียงคอร์ด • คอร์ดเหล่านี้สร้างจากโน้ตในสเกลเท่านั้น (ข้ามโน้ตทีละตัว 1-3-5-7) ใช้แต่งทางคอร์ดได้ทันที</div>';
+  }
+  html += '<div class="txt-box" style="margin-top:8px;"><span class="lbl">คอร์ดที่นิยมใช้โซโล่ทับ</span>' + sc.chordsOver + '</div>';
+  html += '</div>';
+
+  /* MOOD */
+  html += '<div class="sec"><h3>อารมณ์ / กลิ่นเสียง</h3><div class="txt-box">' + sc.mood + '</div></div>';
+
+  /* USAGE */
+  html += '<div class="sec"><h3>แนวเพลง &amp; การใช้งาน</h3><div class="genre-row">';
+  sc.genres.forEach(g => { html += '<span class="gtag">' + g + '</span>'; });
+  html += '</div><div class="txt-box">' + sc.usage + '</div>';
+  html += '<div class="txt-box"><span class="lbl">🎧 ฟังตัวอย่าง</span>' + sc.listen + '</div></div>';
+
+  /* PRACTICE */
+  html += '<div class="sec"><h3>วิธีฝึก</h3><div class="txt-box">💪 ' + sc.tip + '</div></div>';
+
+  /* FRETBOARD */
+  html += '<div class="sec"><h3>คอกีตาร์ 6 สาย 24 เฟรต (จูนมาตรฐาน E-A-D-G-B-E)</h3><div id="fbSec">' + fbSectionHTML(sc, ctx) + '</div></div>';
+
+  panelBody.innerHTML = html;
+  panelBody._chords = chords;
+  panelBody._base = 48 + rk.pc;
+  scrollFretboard(sc, ctx);
+}
+
+/* =========================================================
+   11. SIDE PANEL — GUIDE
+   ========================================================= */
+
+function goBtn(id){
+  const s = SCALE_BY_ID[id];
+  return '<button class="go" data-act="goscale" data-v="' + id + '">' + s.name + '</button>';
+}
+
+function renderGuidePanel(){
+  let h = '';
+  h += '<span class="p-fam" style="color:#7fc2ff">คู่มือเริ่มต้น</span>';
+  h += '<h2>สเกลคืออะไร และใช้แอปนี้ยังไง</h2>';
+  h += '<div class="p-rootline">อ่านจบใน 5 นาที แล้วเริ่มฝึกได้เลย</div>';
+
+  h += '<div class="sec"><h3>1. สเกลคืออะไร</h3><div class="txt-box">' +
+       'ดนตรีตะวันตกมี <b>12 โน้ต</b> วนซ้ำไปเรื่อย ๆ (แต่ละโน้ตห่างกัน <em>ครึ่งเสียง = 1 เฟรต</em>)' +
+       '<div class="chrom">' + NOTES_SHARP.map(n => '<span class="' + (n.length === 1 ? "nat" : "") + '">' + prettyNote(n) + '</span>').join("") + '<span class="nat">C</span></div>' +
+       '<div style="margin-top:8px">สเกล = การ <b>เลือกบางโน้ต</b> (ปกติ 5–8 ตัว) จาก 12 ตัวนี้ ชุดโน้ตที่เลือกต่างกันจะให้ <em>อารมณ์</em> ต่างกัน เช่น สว่าง เศร้า ดุดัน ลึกลับ</div>' +
+       '</div></div>';
+
+  h += '<div class="sec"><h3>2. Root (คีย์) คืออะไร</h3><div class="txt-box">' +
+       '<b>Root</b> คือโน้ต “บ้าน” ของสเกล ทำนองจะรู้สึกจบสมบูรณ์เมื่อกลับมาที่โน้ตนี้ ' +
+       'เลือก Root ได้ที่ช่อง <b>Root Key</b> ด้านบน — สเกลเดียวกันในคีย์ต่างกันใช้ <em>รูปนิ้วเดียวกัน</em> แค่เลื่อนตำแหน่งบนคอกีตาร์' +
+       '</div></div>';
+
+  h += '<div class="sec"><h3>3. ตัวเลข 1, ♭3, ♯4 หมายถึงอะไร</h3><div class="txt-box">' +
+       'ตัวเลขบอก <b>ระยะห่างจาก Root</b> (เรียกว่า interval) โดยเทียบกับ Major scale (1 2 3 4 5 6 7) ' +
+       '<em>♭</em> = ต่ำลงครึ่งเสียง (ลง 1 เฟรต) • <em>♯</em> = สูงขึ้นครึ่งเสียง (ขึ้น 1 เฟรต) ' +
+       'ข้อดีคือใช้ได้กับทุกคีย์ — เช่น “♭3” ในคีย์ A คือ C, ในคีย์ E คือ G' +
+       '<table class="g-table"><tr><th>ตัวเลข</th><th>เฟรตจาก root</th><th>ชื่อ / ความรู้สึก</th></tr>' +
+       INTERVAL_INFO.map(x => '<tr><td>' + x.d + '</td><td>' + x.fr + '</td><td><span style="color:#cfe0f0">' + x.en + '</span><br><span style="color:#8ea3bd">' + x.th + '</span></td></tr>').join("") +
+       '</table></div></div>';
+
+  h += '<div class="sec"><h3>4. วิธีอ่านแผนผัง</h3><div class="txt-box"><ul>' +
+       '<li>แบ่งเป็น 3 กลุ่ม: <b style="color:#f2b544">Major</b> (มี 3 = สว่าง), <b style="color:#4aa8ff">Minor</b> (มี ♭3 = หม่น), <b style="color:#b07cff">Symmetrical</b> (ระยะห่างซ้ำกัน = ลึกลับ)</li>' +
+       '<li>จุด 3 จุดหน้าชื่อสเกล = ระดับความยาก (1–3)</li>' +
+       '<li>ปุ่มแนวเพลงด้านบนใช้กรองสเกลที่นิยมในแนวนั้น</li>' +
+       '<li>สีบนคอกีตาร์: <b>เหลือง</b> = Root, <em>ชมพู</em> = โน้ตเอกลักษณ์ (ตัวที่ทำให้สเกลนั้นมีเสียงเฉพาะตัว), สีเข้ม = โน้ตอื่นในสเกล</li>' +
+       '<li>ใช้ “ตำแหน่งฝึก” เพื่อดูทีละกล่อง (box) แทนที่จะจำทั้งคอทีเดียว</li>' +
+       '</ul></div></div>';
+
+  h += '<div class="sec"><h3>5. เส้นทางเรียน (แนะนำ)</h3><div class="path">' +
+       '<div class="path-step"><span class="path-num">1</span><div class="path-body"><b style="color:#fff">สเกลแรก</b> — ใช้ได้กับ rock/blues แทบทุกเพลง ฝึกตำแหน่ง 1 ให้คล่องก่อน<br>' + goBtn("minorPent") + '</div></div>' +
+       '<div class="path-step"><span class="path-num">2</span><div class="path-body"><b style="color:#fff">เติมสีสัน</b> — เพิ่มโน้ตเดียวได้เสียงบลูส์ และเรียนรู้ว่ารูปนิ้วเดิมเป็น Major ได้ด้วย<br>' + goBtn("blues") + goBtn("majorPent") + '</div></div>' +
+       '<div class="path-step"><span class="path-num">3</span><div class="path-body"><b style="color:#fff">สเกล 7 โน้ตหลัก</b> — พื้นฐานของทฤษฎีและคอร์ดทั้งหมด<br>' + goBtn("ionian") + goBtn("aeolian") + '</div></div>' +
+       '<div class="path-step"><span class="path-num">4</span><div class="path-body"><b style="color:#fff">Mode ยอดนิยม</b> — เปลี่ยนแค่ 1 โน้ตแต่อารมณ์เปลี่ยนชัด<br>' + goBtn("dorian") + goBtn("mixolydian") + '</div></div>' +
+       '<div class="path-step"><span class="path-num">5</span><div class="path-body"><b style="color:#fff">สีเฉพาะทาง</b><br>' + goBtn("lydian") + goBtn("phrygian") + goBtn("harmonicMinor") + '</div></div>' +
+       '<div class="path-step"><span class="path-num">6</span><div class="path-body"><b style="color:#fff">ขั้นสูง</b> — jazz, fusion, metal<br>' + goBtn("melodicMinor") + goBtn("phrygianDom") + goBtn("locrian") + goBtn("wholeTone") + goBtn("dimWH") + goBtn("dimHW") + '</div></div>' +
+       '</div></div>';
+
+  h += '<div class="sec"><h3>6. เคล็ดลับการฝึกทุกสเกล</h3><div class="txt-box"><ol>' +
+       '<li><b>ช้าก่อนเร็ว</b> — ใช้เมโทรนอม 60 BPM เล่นโน้ตละ 1 จังหวะ ถ้าเล่นไม่พลาด 3 รอบค่อยเพิ่มทีละ 5 BPM</li>' +
+       '<li><b>ฟังก่อนเล่น</b> — กด ▶ ฟังเสียงสเกลแล้วลองฮัมตาม หูจะจำอารมณ์ได้เร็วกว่าการจำตัวเลข</li>' +
+       '<li><b>หา Root ให้เจอเสมอ</b> — จำตำแหน่งจุดสีเหลืองบนสาย 6 และสาย 5 ก่อน แล้วสร้างรูปนิ้วรอบ ๆ</li>' +
+       '<li><b>ทีละตำแหน่ง</b> — ฝึกกล่องเดียวให้คล่อง แล้วค่อยต่อกล่องถัดไป</li>' +
+       '<li><b>เล่นทับ backing track</b> — ค้นหา “A minor backing track” หรือ “E blues backing track” แล้วเล่นสเกลในคีย์เดียวกัน</li>' +
+       '<li><b>เน้นโน้ตเอกลักษณ์</b> (จุดชมพู) — คือตัวที่ทำให้สเกลนั้นฟังไม่เหมือนสเกลอื่น</li>' +
+       '</ol></div></div>';
+
+  panelBody.innerHTML = h;
+}
+
+/* =========================================================
+   12. PANEL CONTROL
+   ========================================================= */
+
+function renderPanel(){
+  if(state.panelMode === "guide"){
+    renderGuidePanel();
+    panel.classList.add("open");
+  } else if(state.panelMode === "scale" && state.selected){
+    renderScalePanel(state.selected);
+    panel.classList.add("open");
+  } else {
+    panel.classList.remove("open");
+  }
+}
+
+function selectScale(id){
+  stopAll();
+  const sc = SCALE_BY_ID[id];
+  if(!sc) return;
+  if(!state.selected || state.selected.id !== id) state.fbPos = -1;
+  state.selected = sc;
+  state.panelMode = "scale";
+  if(!state.expanded[sc.family]){ state.expanded[sc.family] = true; }
+  renderTree();
+  renderPanel();
+  panelBody.scrollTop = 0;
+}
+
+function openGuide(){
+  stopAll();
+  state.panelMode = "guide";
+  renderTree();
+  renderPanel();
+  panelBody.scrollTop = 0;
+}
+
+function closePanel(){
+  stopAll();
+  state.selected = null;
+  state.panelMode = null;
+  panel.classList.remove("open");
+  renderTree();
+}
+
+/* event delegation for everything inside the panel */
+panelBody.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if(!el) return;
+  const act = el.getAttribute("data-act");
+  const v = el.getAttribute("data-v");
+
+  if(act === "play"){
+    if(isPlaying) stopAll(); else if(state.selected) playScale(state.selected);
+  } else if(act === "tempo"){
+    state.tempo = v;
+    panelBody.querySelectorAll('[data-act="tempo"]').forEach(b => b.classList.toggle("on", b.getAttribute("data-v") === v));
+  } else if(act === "disp"){
+    state.fbDisplay = v; refreshFretboard();
+  } else if(act === "pos"){
+    state.fbPos = parseInt(v, 10); refreshFretboard();
+  } else if(act === "note"){
+    const midi = parseInt(el.getAttribute("data-midi"), 10);
+    if(!isNaN(midi)) playNote(midi, 0, 0.9, 0.22);
+  } else if(act === "chord"){
+    const c = panelBody._chords && panelBody._chords[parseInt(el.getAttribute("data-c"), 10)];
+    if(!c) return;
+    const list = el.getAttribute("data-t") === "4" ? c.sMidi : c.tMidi;
+    playChord(list.map(m => panelBody._base + m));
+  } else if(act === "goscale"){
+    selectScale(v);
+  }
+});
+
+/* =========================================================
+   13. UI CONTROLS
+   ========================================================= */
+
+ROOT_KEYS.forEach((rk, i) => {
+  const opt = document.createElement("option");
+  opt.value = String(i);
+  opt.textContent = prettyNote(rk.name);
+  rootSelect.appendChild(opt);
+});
+rootSelect.value = String(state.rootIdx);
+rootSelect.addEventListener("change", () => {
+  stopAll();
+  state.rootIdx = parseInt(rootSelect.value, 10) || 0;
+  renderTree();
+  if(state.panelMode === "scale") renderPanel();
+});
+
+function renderFilterChips(){
+  filterChips.innerHTML = "";
+  GENRES.forEach(g => {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (state.filter === g ? " active" : "");
+    btn.textContent = g === "All" ? "ทั้งหมด" : g;
+    btn.addEventListener("click", () => {
+      state.filter = g;
+      if(g !== "All") FAMILIES.forEach(f => { state.expanded[f.id] = true; });
+      renderFilterChips(); renderTree(); fitView(true);
+    });
+    filterChips.appendChild(btn);
+  });
+}
+
+document.getElementById("guideBtn").addEventListener("click", openGuide);
+document.getElementById("expandAll").addEventListener("click", () => {
+  FAMILIES.forEach(f => { state.expanded[f.id] = true; }); renderTree(); fitView(true);
+});
+document.getElementById("collapseAll").addEventListener("click", () => {
+  FAMILIES.forEach(f => { state.expanded[f.id] = false; }); renderTree(); fitView(true);
+});
+document.getElementById("fitBtn").addEventListener("click", () => fitView(true));
+panelClose.addEventListener("click", closePanel);
+document.addEventListener("keydown", e => { if(e.key === "Escape") closePanel(); });
+
+/* =========================================================
+   14. INIT
+   ========================================================= */
+
+function init(){
+  renderFilterChips();
+  renderTree();
+  requestAnimationFrame(() => requestAnimationFrame(() => fitView(false)));
+
+  /* เปิดคู่มืออัตโนมัติในการเข้าใช้ครั้งแรก */
+  let seen = false;
+  try { seen = localStorage.getItem("msm_seen_guide") === "1"; localStorage.setItem("msm_seen_guide", "1"); } catch(e){}
+  if(!seen) openGuide();
+}
+
+let resizeTimer = null;
+window.addEventListener("resize", () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if(!userInteracted) fitView(false); }, 140);
+});
+
+document.addEventListener("touchmove", e => {
+  if(e.target.closest && e.target.closest(".fb-wrap")) return;
+  if(e.target === svg || svg.contains(e.target)) e.preventDefault();
+}, { passive:false });
+
+init();
+</script>
+</body>
+</html>
