@@ -264,6 +264,31 @@ svg#tree:active{cursor:grabbing;}
 .chrom span{font-size:11.5px;font-weight:700;padding:4px 7px;border-radius:7px;background:#132033;border:1px solid #24374f;color:#cfe0f0;}
 .chrom span.nat{background:#1b2c42;color:#fff;}
 
+/* modes */
+.btn.modes{border-color:#7a3553;color:#ff8fb3;font-weight:700;}
+.btn.modes:hover{background:#2a1220;border-color:#ff5d8f;}
+.m-table{width:100%;border-collapse:separate;border-spacing:0 5px;table-layout:fixed;}
+.m-table th{font-size:10px;font-weight:700;color:#6e8aab;padding:0 0 2px;text-align:center;}
+.m-table th:first-child{text-align:left;width:112px;}
+.m-table th:last-child{width:38px;}
+.m-table td{
+  background:#0d1725;border-top:1px solid #1b2a3d;border-bottom:1px solid #1b2a3d;
+  padding:7px 0;text-align:center;font-size:13px;font-weight:700;color:#8ea3bd;
+}
+.m-table td:first-child{border-left:3px solid var(--mc);border-radius:10px 0 0 10px;padding-left:9px;text-align:left;}
+.m-table td:last-child{border-right:1px solid #1b2a3d;border-radius:0 10px 10px 0;}
+.m-table tbody tr{cursor:pointer;}
+.m-table tbody tr:hover td{background:#132033;}
+.m-table tbody tr.on td{background:#1f3350;border-color:#5b7fa8;color:#e6edf7;}
+.m-table tbody tr.on td:first-child{border-left-color:var(--mc);}
+.m-name{border:0;background:none;padding:0;font:inherit;font-size:13px;font-weight:700;color:#e6edf7;cursor:pointer;text-align:left;display:block;}
+.m-sub{display:block;font-size:10px;font-weight:600;color:#8ea3bd;margin-top:1px;}
+.m-table td .d-root{color:#ffd166;}
+.m-table td .d-alt{color:#7fc2ff;}
+.m-table td .d-char{display:inline-block;min-width:28px;padding:2px 3px;border-radius:7px;background:rgba(255,93,143,.18);color:#ff8fb3;}
+.m-play{width:28px;height:28px;border-radius:8px;border:1px solid #3a5677;background:#16243a;color:#e6edf7;cursor:pointer;font-size:11px;padding:0;}
+.m-play:hover{background:#22395a;}
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:760px){
   .topbar{padding:9px 12px 11px;gap:10px;}
@@ -304,6 +329,7 @@ svg#tree:active{cursor:grabbing;}
         <label>มุมมอง</label>
         <div class="chips">
           <button class="btn guide" id="guideBtn">📘 คู่มือเริ่มต้น</button>
+          <button class="btn modes" id="modesBtn">🎼 7 Mode</button>
           <button class="btn" id="expandAll">กางทั้งหมด</button>
           <button class="btn" id="collapseAll">พับทั้งหมด</button>
           <button class="btn gold" id="fitBtn">พอดีจอ</button>
@@ -598,7 +624,8 @@ const GENRES = ["All","Rock","Blues","Jazz","Pop","Metal"];
 const state = {
   rootIdx:0, filter:"All", selected:null,
   expanded:{ major:true, minor:true, sym:true },
-  panelMode:null,          /* "scale" | "guide" | null */
+  panelMode:null,          /* "scale" | "guide" | "modes" | null */
+  modeOrder:"bright",      /* "bright" | "number" */
   fbDisplay:"note",        /* "note" | "degree" */
   fbPos:-1,                /* -1 = ทั้งคอ, else index of position */
   tempo:"normal"
@@ -807,7 +834,12 @@ function makeLink(x1, y1, x2, y2, color, width, opacity){
   return p;
 }
 
-function matchesFilter(sc){ return state.filter === "All" || sc.genres.indexOf(state.filter) !== -1; }
+/* หน้ารวม mode เปิดอยู่ = เน้นเฉพาะ 7 mode ในแผนผัง */
+function filterActive(){ return state.panelMode === "modes" || state.filter !== "All"; }
+function matchesFilter(sc){
+  if(state.panelMode === "modes") return sc.parent !== undefined;
+  return state.filter === "All" || sc.genres.indexOf(state.filter) !== -1;
+}
 
 function renderTree(){
   const pos = computeLayout();
@@ -816,7 +848,7 @@ function renderTree(){
   FAMILIES.forEach(fam => {
     const fp = pos[fam.id], rp = pos.root;
     const l1 = makeLink(rp.x + ROOT_W/2, rp.y, fp.x - FAM_W/2, fp.y, fam.color, 2.2, 0.85);
-    if(state.filter !== "All" && !fam.scales.some(matchesFilter)) l1.classList.add("dimmed");
+    if(filterActive() && !fam.scales.some(matchesFilter)) l1.classList.add("dimmed");
     vp.appendChild(l1);
     if(state.expanded[fam.id]){
       fam.scales.forEach(sc => {
@@ -834,7 +866,7 @@ function renderTree(){
   rootG.appendChild(svgEl("rect", { x:-ROOT_W/2, y:-ROOT_H/2, width:ROOT_W, height:ROOT_H, rx:20, stroke:"#3b5372", "stroke-width":1.6 }));
   rootG.appendChild(svgEl("text", { x:0, y:-8, "text-anchor":"middle", fill:"#ffffff", "font-size":16.5, "font-weight":800, text:"Music Scales & Mood" }));
   rootG.appendChild(svgEl("text", { x:0, y:14, "text-anchor":"middle", fill:"#9fb6d1", "font-size":11, "font-weight":600,
-    text:"Root: " + prettyNote(rk.name) + "  •  " + (state.filter === "All" ? "ทุกแนวเพลง" : state.filter) }));
+    text:"Root: " + prettyNote(rk.name) + "  •  " + (state.panelMode === "modes" ? "เฉพาะ 7 mode" : state.filter === "All" ? "ทุกแนวเพลง" : state.filter) }));
   rootG.appendChild(svgEl("text", { x:0, y:30, "text-anchor":"middle", fill:"#5f7a9a", "font-size":9.5, text:"คลิกเพื่อกาง / พับทั้งหมด" }));
   rootG.addEventListener("click", () => {
     if(didDrag) return;
@@ -848,7 +880,7 @@ function renderTree(){
   FAMILIES.forEach(fam => {
     const p = pos[fam.id];
     const isOpen = state.expanded[fam.id];
-    const dim = state.filter !== "All" && !fam.scales.some(matchesFilter);
+    const dim = filterActive() && !fam.scales.some(matchesFilter);
     const g = svgEl("g", { class:"node node-fam" + (dim ? " dimmed" : ""), transform:"translate(" + p.x + "," + p.y + ")" });
     g.appendChild(svgEl("rect", { x:-FAM_W/2, y:-FAM_H/2, width:FAM_W, height:FAM_H, rx:16,
       fill:fam.color, "fill-opacity":0.11, stroke:fam.color, "stroke-opacity":0.75, "stroke-width":1.6 }));
@@ -870,7 +902,7 @@ function renderTree(){
     if(!state.expanded[fam.id]) return;
     fam.scales.forEach(sc => {
       const p = pos[sc.id];
-      const isSel = state.selected && state.selected.id === sc.id && state.panelMode === "scale";
+      const isSel = state.selected && state.selected.id === sc.id && (state.panelMode === "scale" || state.panelMode === "modes");
       const dim = !matchesFilter(sc);
       const g = svgEl("g", { class:"node node-leaf" + (isSel ? " selected" : "") + (dim ? " dimmed" : ""),
         transform:"translate(" + p.x + "," + p.y + ")" });
@@ -1244,6 +1276,9 @@ function renderScalePanel(sc){
     html += '<div class="sec-note">🔗 ใช้โน้ตชุดเดียวกับ <b style="color:#ffd166">' + prettyNote(MAJOR_KEY_NAMES[ppc]) + ' Major</b> แต่ให้ <b style="color:#ffd166">' +
             prettyNote(spelled[0]) + '</b> เป็นจุดศูนย์กลาง (mode ที่ ' + ({0:1,2:2,4:3,5:4,7:5,9:6,11:7})[sc.parent] + ' ของ Major)</div>';
   }
+  if(sc.parent !== undefined){
+    html += '<div style="margin-top:6px;"><button class="go" data-act="gomodes" data-v="' + sc.id + '">🎼 เทียบกับ mode อื่น</button></div>';
+  }
   if(sc.id === "ionian"){
     html += '<div class="sec-note">🔗 Relative minor: <b style="color:#4aa8ff">' + prettyNote(spellNote(rk, "6", 9)) + ' Aeolian</b> — โน้ตชุดเดียวกันทุกตัว</div>';
   }
@@ -1357,7 +1392,7 @@ function renderGuidePanel(){
        '<div class="path-step"><span class="path-num">1</span><div class="path-body"><b style="color:#fff">สเกลแรก</b> — ใช้ได้กับ rock/blues แทบทุกเพลง ฝึกตำแหน่ง 1 ให้คล่องก่อน<br>' + goBtn("minorPent") + '</div></div>' +
        '<div class="path-step"><span class="path-num">2</span><div class="path-body"><b style="color:#fff">เติมสีสัน</b> — เพิ่มโน้ตเดียวได้เสียงบลูส์ และเรียนรู้ว่ารูปนิ้วเดิมเป็น Major ได้ด้วย<br>' + goBtn("blues") + goBtn("majorPent") + '</div></div>' +
        '<div class="path-step"><span class="path-num">3</span><div class="path-body"><b style="color:#fff">สเกล 7 โน้ตหลัก</b> — พื้นฐานของทฤษฎีและคอร์ดทั้งหมด<br>' + goBtn("ionian") + goBtn("aeolian") + '</div></div>' +
-       '<div class="path-step"><span class="path-num">4</span><div class="path-body"><b style="color:#fff">Mode ยอดนิยม</b> — เปลี่ยนแค่ 1 โน้ตแต่อารมณ์เปลี่ยนชัด<br>' + goBtn("dorian") + goBtn("mixolydian") + '</div></div>' +
+       '<div class="path-step"><span class="path-num">4</span><div class="path-body"><b style="color:#fff">Mode ยอดนิยม</b> — เปลี่ยนแค่ 1 โน้ตแต่อารมณ์เปลี่ยนชัด<br>' + goBtn("dorian") + goBtn("mixolydian") + '<button class="go" data-act="gomodes" data-v="dorian">🎼 เทียบทั้ง 7 mode</button>' + '</div></div>' +
        '<div class="path-step"><span class="path-num">5</span><div class="path-body"><b style="color:#fff">สีเฉพาะทาง</b><br>' + goBtn("lydian") + goBtn("phrygian") + goBtn("harmonicMinor") + '</div></div>' +
        '<div class="path-step"><span class="path-num">6</span><div class="path-body"><b style="color:#fff">ขั้นสูง</b> — jazz, fusion, metal<br>' + goBtn("melodicMinor") + goBtn("phrygianDom") + goBtn("locrian") + goBtn("wholeTone") + goBtn("dimWH") + goBtn("dimHW") + '</div></div>' +
        '</div></div>';
@@ -1375,6 +1410,90 @@ function renderGuidePanel(){
 }
 
 /* =========================================================
+   11B. SIDE PANEL — 7 MODES
+   ========================================================= */
+
+/* เรียงจากสว่างไปมืด: แต่ละแถวต่างจากแถวก่อนหน้าแค่ 1 โน้ต */
+const MODES_BRIGHT = ["lydian","ionian","mixolydian","dorian","aeolian","phrygian","locrian"];
+const MODES_NUMBER = ["ionian","dorian","phrygian","lydian","mixolydian","aeolian","locrian"];
+const MODE_MEMO = {
+  ionian:"Major ปกติ", lydian:"Major + ♯4", mixolydian:"Major + ♭7",
+  aeolian:"Minor ปกติ", dorian:"Minor + 6", phrygian:"Minor + ♭2", locrian:"Minor + ♭2 ♭5"
+};
+function shortName(sc){ return sc.name.replace(/ \(.*/, ""); }
+
+function renderModesPanel(){
+  const sc = state.selected;
+  const ctx = scaleCtx(sc);
+  const { rk, spelled } = ctx;
+  const root = prettyNote(rk.name);
+  const order = state.modeOrder === "bright" ? MODES_BRIGHT : MODES_NUMBER;
+
+  let h = '<span class="p-fam" style="color:#ff8fb3">รวม 7 Mode</span>';
+  h += '<h2>เทียบ 7 mode จาก Root ' + root + '</h2>';
+  h += '<div class="p-rootline">แตะแถวเพื่อดูบนคอกีตาร์ด้านล่าง • แตะ ▶ เพื่อฟัง</div>';
+
+  h += '<div class="ctrl-line"><label class="seg-label" for="modeRoot">Root:</label><select id="modeRoot">' +
+       ROOT_KEYS.map((k, i) => '<option value="' + i + '"' + (i === state.rootIdx ? " selected" : "") + '>' + prettyNote(k.name) + '</option>').join("") +
+       '</select></div>';
+  h += '<div class="ctrl-line"><span class="seg-label">เรียงตาม:</span><div class="seg">' +
+       '<button data-act="modeorder" data-v="bright" class="' + (state.modeOrder === "bright" ? "on" : "") + '">สว่าง → มืด</button>' +
+       '<button data-act="modeorder" data-v="number" class="' + (state.modeOrder === "number" ? "on" : "") + '">ลำดับ 1–7</button>' +
+       '</div></div>';
+
+  /* COMPARISON TABLE */
+  h += '<div class="sec"><table class="m-table"><thead><tr><th>Mode</th>';
+  for(let i = 1; i <= 7; i++) h += '<th>' + i + '</th>';
+  h += '<th></th></tr></thead><tbody>';
+  order.forEach(id => {
+    const m = SCALE_BY_ID[id];
+    h += '<tr data-act="modesel" data-v="' + id + '" class="' + (id === sc.id ? "on" : "") + '" style="--mc:' + FAMILY_META[m.family].color + '">';
+    h += '<td><button class="m-name" aria-pressed="' + (id === sc.id) + '">' + shortName(m) + '</button><span class="m-sub">' + MODE_MEMO[id] + '</span></td>';
+    m.degrees.forEach((d, i) => {
+      const cls = i === 0 ? "d-root" : m.char.indexOf(d) !== -1 ? "d-char" : /[#b]/.test(d) ? "d-alt" : "";
+      h += '<td><span class="' + cls + '">' + prettyDeg(d) + '</span></td>';
+    });
+    h += '<td><button class="m-play" data-act="modeplay" data-v="' + id + '" title="ฟัง ' + shortName(m) + '" aria-label="ฟัง ' + shortName(m) + '">▶</button></td></tr>';
+  });
+  h += '</tbody></table>';
+  h += '<div class="legend"><span><i class="swatch" style="background:#ff5d8f"></i>โน้ตเอกลักษณ์ของ mode</span>' +
+       '<span><i class="swatch" style="background:#7fc2ff"></i>โน้ตอื่นที่ต่างจาก Major</span></div>';
+  if(state.modeOrder === "bright"){
+    h += '<div class="sec-note">💡 ไล่จากบนลงล่าง แต่ละแถวเปลี่ยนจากแถวก่อนหน้าแค่ <b style="color:#cfe0f0">1 โน้ต</b> และเสียงจะมืดลงทีละขั้น</div>';
+  }
+  h += '</div>';
+
+  /* SELECTED MODE */
+  h += '<div class="sec"><h3>' + root + ' ' + shortName(sc) + '</h3>';
+  h += '<div class="play-row" style="margin-bottom:12px;"><button class="play-btn" id="playBtn" data-act="play">▶ &nbsp;เล่นสเกลขึ้น-ลง</button></div>';
+  h += '<div class="note-grid">';
+  spelled.forEach((nm, i) => {
+    const cls = "note-item" + (i === 0 ? " n-root" : ctx.charDegs.has(sc.degrees[i]) ? " n-char" : "");
+    const enh = isAwkward(nm) ? '<span class="enh">= ' + prettyNote(simpleName(ctx.pcs[i], rk)) + '</span>' : "";
+    h += '<div class="' + cls + '" data-i="' + i + '"><span class="nm">' + prettyDeg(sc.degrees[i]) + '</span><span class="dg">' + prettyNote(nm) + '</span>' + enh + '</div>';
+  });
+  h += '</div></div>';
+
+  h += '<div class="sec"><h3>บนคอกีตาร์</h3><div id="fbSec">' + fbSectionHTML(sc, ctx) + '</div></div>';
+
+  h += '<div class="sec"><h3>เสียงและการใช้</h3>' +
+       '<div class="txt-box"><span class="lbl">อารมณ์</span>' + sc.mood + '</div>' +
+       '<div class="txt-box"><span class="lbl">คอร์ดที่นิยมใช้โซโล่ทับ</span>' + sc.chordsOver + '</div>' +
+       '<div class="txt-box"><span class="lbl">วิธีฝึก</span>' + sc.tip + '</div>' +
+       '<div style="margin-top:8px;"><button class="go" data-act="goscale" data-v="' + sc.id + '">ดูรายละเอียดเต็มของ ' + shortName(sc) + ' →</button></div></div>';
+
+  /* WHERE MODES COME FROM */
+  const maj = SCALE_BY_ID.ionian;
+  h += '<div class="sec"><h3>mode มาจากไหน</h3><div class="txt-box">' +
+       'ทั้ง 7 mode ใช้โน้ตชุดเดียวกับ Major scale แค่เปลี่ยนว่าโน้ตตัวไหนเป็น <b>Root</b> เช่น โน้ตใน ' + root + ' Major ให้ mode เหล่านี้<ol>' +
+       MODES_NUMBER.map((id, i) => '<li><b>' + prettyNote(spellNote(rk, maj.degrees[i], maj.semis[i])) + '</b> ' + shortName(SCALE_BY_ID[id]) + '</li>').join("") +
+       '</ol></div><div class="sec-note">ตารางด้านบนใช้ Root เดียวกันทุก mode เพราะทำให้ได้ยินความต่างของอารมณ์ชัดที่สุด</div></div>';
+
+  panelBody.innerHTML = h;
+  scrollFretboard(sc, ctx);
+}
+
+/* =========================================================
    12. PANEL CONTROL
    ========================================================= */
 
@@ -1384,6 +1503,9 @@ function renderPanel(){
     panel.classList.add("open");
   } else if(state.panelMode === "scale" && state.selected){
     renderScalePanel(state.selected);
+    panel.classList.add("open");
+  } else if(state.panelMode === "modes" && state.selected){
+    renderModesPanel();
     panel.classList.add("open");
   } else {
     panel.classList.remove("open");
@@ -1401,6 +1523,30 @@ function selectScale(id){
   renderTree();
   renderPanel();
   panelBody.scrollTop = 0;
+}
+
+function openModes(id){
+  stopAll();
+  const sc = SCALE_BY_ID[id] || SCALE_BY_ID.ionian;
+  if(!state.selected || state.selected.id !== sc.id) state.fbPos = -1;
+  state.selected = sc;
+  state.panelMode = "modes";
+  state.fbDisplay = "degree";      /* หน้านี้เริ่มที่ตัวเลข interval */
+  state.expanded.major = state.expanded.minor = true;
+  renderTree();
+  renderPanel();
+  panelBody.scrollTop = 0;
+}
+
+/* เปลี่ยน mode ในหน้ารวม โดยคงตำแหน่งเลื่อนไว้ */
+function pickMode(id){
+  stopAll();
+  const top = panelBody.scrollTop;
+  if(state.selected.id !== id) state.fbPos = -1;
+  state.selected = SCALE_BY_ID[id];
+  renderTree();
+  renderPanel();
+  panelBody.scrollTop = top;
 }
 
 function openGuide(){
@@ -1445,7 +1591,22 @@ panelBody.addEventListener("click", e => {
     playChord(list.map(m => panelBody._base + m));
   } else if(act === "goscale"){
     selectScale(v);
+  } else if(act === "gomodes"){
+    openModes(v);
+  } else if(act === "modesel"){
+    pickMode(v);
+  } else if(act === "modeplay"){
+    const same = isPlaying && state.selected.id === v;
+    pickMode(v);
+    if(!same) playScale(state.selected);
+  } else if(act === "modeorder"){
+    state.modeOrder = v; pickMode(state.selected.id);
   }
+});
+panelBody.addEventListener("change", e => {
+  if(e.target.id !== "modeRoot") return;
+  rootSelect.value = e.target.value;
+  rootSelect.dispatchEvent(new Event("change"));
 });
 
 /* =========================================================
@@ -1464,6 +1625,7 @@ rootSelect.addEventListener("change", () => {
   state.rootIdx = parseInt(rootSelect.value, 10) || 0;
   renderTree();
   if(state.panelMode === "scale") renderPanel();
+  if(state.panelMode === "modes") pickMode(state.selected.id);
 });
 
 function renderFilterChips(){
@@ -1473,6 +1635,7 @@ function renderFilterChips(){
     btn.className = "chip" + (state.filter === g ? " active" : "");
     btn.textContent = g === "All" ? "ทั้งหมด" : g;
     btn.addEventListener("click", () => {
+      if(state.panelMode === "modes") closePanel();
       state.filter = g;
       if(g !== "All") FAMILIES.forEach(f => { state.expanded[f.id] = true; });
       renderFilterChips(); renderTree(); fitView(true);
@@ -1482,6 +1645,7 @@ function renderFilterChips(){
 }
 
 document.getElementById("guideBtn").addEventListener("click", openGuide);
+document.getElementById("modesBtn").addEventListener("click", () => openModes("ionian"));
 document.getElementById("expandAll").addEventListener("click", () => {
   FAMILIES.forEach(f => { state.expanded[f.id] = true; }); renderTree(); fitView(true);
 });
