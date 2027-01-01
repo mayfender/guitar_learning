@@ -64,8 +64,6 @@ select:focus{outline:none;border-color:var(--major);box-shadow:0 0 0 3px rgba(24
 .btn:active{transform:translateY(1px);}
 .btn.gold{border-color:#8a6a22;color:#f2b544;}
 .btn.gold:hover{background:#1f1a0c;border-color:#f2b544;}
-.btn.guide{border-color:#2f5d8a;color:#7fc2ff;font-weight:700;}
-.btn.guide:hover{background:#0e2238;border-color:#4aa8ff;}
 
 /* ---------- CANVAS ---------- */
 main{flex:1;position:relative;overflow:hidden;min-height:0;}
@@ -99,11 +97,11 @@ svg#tree:active{cursor:grabbing;}
 .panel{
   position:fixed;top:0;right:0;height:100%;width:min(480px,100vw);
   background:linear-gradient(180deg,#0f1826 0%,#0a111c 100%);
-  border-left:1px solid var(--line);box-shadow:-24px 0 60px rgba(0,0,0,.62);
+  border-left:1px solid var(--line);
   transform:translateX(102%);transition:transform .34s cubic-bezier(.22,.82,.3,1);
   z-index:60;display:flex;flex-direction:column;will-change:transform;
 }
-.panel.open{transform:translateX(0);}
+.panel.open{transform:translateX(0);box-shadow:-24px 0 60px rgba(0,0,0,.62);}
 .panel-close{
   position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:10px;
   border:1px solid var(--line);background:#101a28;color:var(--muted);
@@ -265,8 +263,6 @@ svg#tree:active{cursor:grabbing;}
 .chrom span.nat{background:#1b2c42;color:#fff;}
 
 /* modes */
-.btn.modes{border-color:#7a3553;color:#ff8fb3;font-weight:700;}
-.btn.modes:hover{background:#2a1220;border-color:#ff5d8f;}
 .m-table{width:100%;border-collapse:separate;border-spacing:0 5px;table-layout:fixed;}
 .m-table th{font-size:10px;font-weight:700;color:#6e8aab;padding:0 0 2px;text-align:center;}
 .m-table th:first-child{text-align:left;width:112px;}
@@ -289,6 +285,97 @@ svg#tree:active{cursor:grabbing;}
 .m-play{width:28px;height:28px;border-radius:8px;border:1px solid #3a5677;background:#16243a;color:#e6edf7;cursor:pointer;font-size:11px;padding:0;}
 .m-play:hover{background:#22395a;}
 
+/* ---------- NAVIGATION ---------- */
+.app{flex-direction:row;}
+.content{flex:1;min-width:0;display:flex;flex-direction:column;}
+.sidebar{
+  width:226px;flex-shrink:0;display:flex;flex-direction:column;
+  background:#0b121d;border-right:1px solid var(--line);z-index:50;
+}
+.sidebar .brand{padding:16px 16px 14px;}
+.nav{flex:1;overflow-y:auto;padding:4px 10px 20px;scrollbar-width:thin;scrollbar-color:#243447 transparent;}
+.nav ul{list-style:none;margin:0;padding:0;}
+.nav li{margin:2px 0;}
+.nav-item{
+  width:100%;display:flex;align-items:center;gap:10px;padding:10px 11px;min-height:42px;
+  border:0;border-radius:10px;background:none;color:#a9bcd3;font-family:inherit;font-size:13.5px;font-weight:600;
+  text-align:left;cursor:pointer;line-height:1.3;
+}
+.nav-item:hover{background:#132033;color:#fff;}
+.nav-item.on{background:#1f3350;color:#fff;}
+.nav-item .ic{width:20px;text-align:center;flex-shrink:0;}
+.nav-item .lb{flex:1;min-width:0;}
+.nav-item .cv{font-size:10px;color:#6e8aab;transition:transform .15s;}
+.nav-item[aria-expanded="true"] .cv{transform:rotate(90deg);}
+.nav ul ul{margin:2px 0 6px 20px;padding-left:10px;border-left:1px solid #24374f;}
+.nav ul ul .nav-item{font-size:13px;padding:8px 10px;min-height:38px;}
+.nav-toggle{
+  display:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);
+  background:#101a28;color:#e6edf7;font-size:18px;line-height:1;cursor:pointer;flex-shrink:0;
+}
+.nav-scrim{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:45;}
+.page-head{display:flex;align-items:center;gap:11px;min-width:0;}
+.page-head h2{font-size:17px;margin:0;font-weight:700;}
+.nav-item:focus-visible,.nav-toggle:focus-visible,.iv:focus-visible,.seg button:focus-visible,.go:focus-visible{outline:2px solid #7fc2ff;outline-offset:2px;}
+.only-scales[hidden],.page[hidden]{display:none;}
+
+/* ---------- PAGES ---------- */
+.canvas-wrap.off{visibility:hidden;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:22px 24px 60px;scrollbar-width:thin;scrollbar-color:#243447 transparent;}
+.page-in{max-width:1120px;margin:0 auto;}
+.page .lead{font-size:14.5px;line-height:1.75;color:#c5d5e8;max-width:68ch;margin:0 0 20px;}
+.page .lead b{color:#ffd166;}
+.page section{margin-bottom:32px;}
+.page section > h3{font-size:17px;font-weight:700;margin:0 0 4px;color:#fff;}
+.page .desc{font-size:13px;line-height:1.7;color:var(--muted);margin:0 0 12px;max-width:72ch;}
+.page a{color:#7fc2ff;}
+
+/* interval picker: สี = ลำดับขั้น, เติมสี = major/perfect, เส้นขอบ = minor/tritone */
+.iv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 16px;}
+.iv{
+  display:flex;align-items:center;gap:10px;padding:8px 10px;min-height:52px;border-radius:12px;text-align:left;
+  border:1px solid #22344a;background:#0d1725;color:#8ea3bd;font-family:inherit;cursor:pointer;
+}
+.iv:hover{background:#132033;}
+.iv .badge{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;border:2px solid var(--c);color:var(--c);opacity:.5;
+}
+.iv .nm{font-size:13px;font-weight:700;line-height:1.25;}
+.iv .fr{display:block;font-size:11px;font-weight:500;color:#7d95b2;}
+.iv.on{border-color:var(--c);background:#14233a;color:#fff;}
+.iv.on .badge{opacity:1;}
+.iv.on.solid .badge{background:var(--c);color:#0b1220;}
+.tq-opts{display:flex;flex-wrap:wrap;gap:8px 20px;margin-bottom:12px;}
+.tq-opts .ctrl-line{margin:0;}
+.tq-board{overflow-x:auto;border:1px solid #1b2a3d;border-radius:14px;background:#0b1220;scrollbar-width:thin;scrollbar-color:#243447 transparent;}
+.tq-board svg{display:block;width:100%;min-width:1000px;height:auto;}
+.tq-dot{cursor:pointer;}
+.tq-dot:hover rect{filter:brightness(1.25);}
+.shape-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(196px,1fr));gap:12px;margin-top:14px;}
+.shape{background:#0d1725;border:1px solid #1b2a3d;border-radius:14px;padding:12px;}
+.shape h4{margin:0 0 8px;font-size:13px;font-weight:700;color:#ffd166;}
+.shape svg{display:block;width:100%;height:auto;}
+.shape ul{list-style:none;margin:8px 0 0;padding:0;font-size:12.5px;line-height:1.7;color:#c5d5e8;}
+.shape-play{flex:none;padding:10px 18px;}
+.page .src{font-size:12px;line-height:1.7;color:#7d95b2;border-top:1px solid var(--line);padding-top:14px;max-width:80ch;}
+
+@media (max-width:1180px){ .iv-grid{grid-template-columns:repeat(4,1fr);} }
+@media (max-width:900px){
+  .nav-toggle{display:block;}
+  .sidebar{position:fixed;inset:0 auto 0 0;width:min(280px,84vw);transform:translateX(-102%);visibility:hidden;transition:transform .25s ease,visibility .25s;}
+  .nav-open .sidebar{transform:none;visibility:visible;box-shadow:24px 0 60px rgba(0,0,0,.6);}
+  .nav-open .nav-scrim{display:block;}
+}
+@media (max-width:760px){
+  .page{padding:16px 14px 50px;}
+  .iv-grid{grid-template-columns:repeat(2,1fr);}
+  .shape-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  .shape{padding:10px;}
+  .page-head{width:100%;}
+}
+@media (prefers-reduced-motion:reduce){ .sidebar,.panel,.nav-item .cv{transition:none !important;} }
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width:760px){
   .topbar{padding:9px 12px 11px;gap:10px;}
@@ -306,14 +393,24 @@ svg#tree:active{cursor:grabbing;}
 </head>
 <body>
 
-<div class="app">
-  <header class="topbar">
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
     <div class="brand">
       <span class="logo">🎸</span>
       <div>
         <h1>Music Scales &amp; Mood</h1>
-        <p>แผนผังสเกลและแนวเพลงสำหรับกีตาร์ไฟฟ้า</p>
+        <p>คู่มือเรียนกีตาร์ไฟฟ้า</p>
       </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="เมนูหลัก"></nav>
+  </aside>
+  <div class="nav-scrim" id="navScrim"></div>
+
+  <div class="content">
+  <header class="topbar">
+    <div class="page-head">
+      <button class="nav-toggle" id="navToggle" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="sidebar">☰</button>
+      <h2 id="pageTitle"></h2>
     </div>
 
     <div class="controls">
@@ -321,15 +418,13 @@ svg#tree:active{cursor:grabbing;}
         <label for="rootKey">Root Key (คีย์)</label>
         <select id="rootKey"></select>
       </div>
-      <div class="ctl-group" style="flex:1;">
+      <div class="ctl-group only-scales" style="flex:1;">
         <label>แนวเพลง (Filter)</label>
         <div class="chips" id="filterChips"></div>
       </div>
-      <div class="ctl-group">
+      <div class="ctl-group only-scales">
         <label>มุมมอง</label>
         <div class="chips">
-          <button class="btn guide" id="guideBtn">📘 คู่มือเริ่มต้น</button>
-          <button class="btn modes" id="modesBtn">🎼 7 Mode</button>
           <button class="btn" id="expandAll">กางทั้งหมด</button>
           <button class="btn" id="collapseAll">พับทั้งหมด</button>
           <button class="btn gold" id="fitBtn">พอดีจอ</button>
@@ -339,7 +434,7 @@ svg#tree:active{cursor:grabbing;}
   </header>
 
   <main>
-    <div class="canvas-wrap">
+    <div class="canvas-wrap" id="canvasWrap">
       <svg id="tree">
         <defs>
           <linearGradient id="rootGrad" x1="0" y1="0" x2="1" y2="1">
@@ -351,7 +446,9 @@ svg#tree:active{cursor:grabbing;}
       </svg>
       <div class="hint">คลิกชื่อสเกลเพื่อดูรายละเอียด &nbsp;•&nbsp; ลากเพื่อเลื่อน &nbsp;•&nbsp; สกรอลล์/บีบเพื่อซูม &nbsp;•&nbsp; คลิกกลุ่มเพื่อกาง-พับ</div>
     </div>
+    <div class="page" id="page" hidden></div>
   </main>
+  </div>
 </div>
 
 <aside class="panel" id="panel">
@@ -1516,6 +1613,7 @@ function selectScale(id){
   stopAll();
   const sc = SCALE_BY_ID[id];
   if(!sc) return;
+  setRoute("scales");
   if(!state.selected || state.selected.id !== id) state.fbPos = -1;
   state.selected = sc;
   state.panelMode = "scale";
@@ -1531,6 +1629,7 @@ function openModes(id){
   if(!state.selected || state.selected.id !== sc.id) state.fbPos = -1;
   state.selected = sc;
   state.panelMode = "modes";
+  setRoute("modes");
   state.fbDisplay = "degree";      /* หน้านี้เริ่มที่ตัวเลข interval */
   state.expanded.major = state.expanded.minor = true;
   renderTree();
@@ -1551,6 +1650,7 @@ function pickMode(id){
 
 function openGuide(){
   stopAll();
+  setRoute("guide");
   state.panelMode = "guide";
   renderTree();
   renderPanel();
@@ -1559,6 +1659,7 @@ function openGuide(){
 
 function closePanel(){
   stopAll();
+  setRoute("scales");
   state.selected = null;
   state.panelMode = null;
   panel.classList.remove("open");
@@ -1610,6 +1711,270 @@ panelBody.addEventListener("change", e => {
 });
 
 /* =========================================================
+   12B. NAVIGATION
+   ---------------------------------------------------------
+   เพิ่มเมนูใหม่: เพิ่ม 1 รายการใน NAV (หรือใน children เพื่อเป็นเมนูย่อย)
+     id     : ใช้เป็นลิงก์ เช่น index.html#/modes
+     open   : เปิดเป็นแผงด้านข้างทับแผนผังสเกล
+     render : วาดหน้าเต็มลงใน #page
+   ========================================================= */
+
+const NAV = [
+  { id:"guide",  icon:"📘", label:"คู่มือเริ่มต้น", open:() => openGuide() },
+  { id:"scales", icon:"🎸", label:"แผนผังสเกล",   open:() => closePanel() },
+  { id:"modes",  icon:"🎼", label:"7 Mode",       open:() => openModes("ionian") },
+  { id:"tom-quayle", icon:"🎯", label:"Tom Quayle", children:[
+    { id:"tom-quayle/fretboard", label:"Fretboard Visualization", render:() => renderTQ() }
+  ]}
+];
+const NAV_BY_ID = {};
+NAV.forEach(n => { NAV_BY_ID[n.id] = n; (n.children || []).forEach(c => { NAV_BY_ID[c.id] = c; }); });
+
+const appEl     = document.getElementById("app");
+const navEl     = document.getElementById("nav");
+const navToggle = document.getElementById("navToggle");
+const pageEl    = document.getElementById("page");
+const navOpen   = new Set(["tom-quayle"]);   /* กลุ่มที่กางอยู่ */
+let route = null;
+
+function renderNav(){
+  const item = n => {
+    const on = n.id === route;
+    if(!n.children){
+      return '<li><button class="nav-item' + (on ? " on" : "") + '" data-nav="' + n.id + '"' + (on ? ' aria-current="page"' : "") + '>' +
+             (n.icon ? '<span class="ic">' + n.icon + '</span>' : "") + '<span class="lb">' + n.label + '</span></button></li>';
+    }
+    const ex = navOpen.has(n.id);
+    return '<li><button class="nav-item" data-navgroup="' + n.id + '" aria-expanded="' + ex + '"><span class="ic">' + n.icon + '</span>' +
+           '<span class="lb">' + n.label + '</span><span class="cv">▶</span></button>' +
+           (ex ? '<ul>' + n.children.map(item).join("") + '</ul>' : "") + '</li>';
+  };
+  navEl.innerHTML = '<ul>' + NAV.map(item).join("") + '</ul>';
+}
+
+/* บันทึกหน้าปัจจุบัน (เมนู, ลิงก์, ปุ่มย้อนกลับ) โดยไม่เปิดหน้าใหม่ */
+function setRoute(id){
+  if(route === id) return;
+  const first = route === null;
+  route = id;
+  const url = "#/" + id;
+  if(location.hash !== url){
+    try { history[first ? "replaceState" : "pushState"](null, "", url); } catch(e){}
+  }
+  const n = NAV_BY_ID[id], full = !!n.render;
+  const parent = NAV.find(g => (g.children || []).indexOf(n) !== -1);
+  if(parent) navOpen.add(parent.id);
+  document.getElementById("pageTitle").textContent = n.label;
+  pageEl.hidden = !full;
+  document.getElementById("canvasWrap").classList.toggle("off", full);
+  document.querySelectorAll(".only-scales").forEach(el => { el.hidden = full; });
+  renderNav();
+}
+
+function navigate(id){
+  const n = NAV_BY_ID[id] && !NAV_BY_ID[id].children ? NAV_BY_ID[id] : NAV_BY_ID.scales;
+  toggleNav(false);
+  if(n.open){ n.open(); return; }
+  closePanelQuiet();
+  setRoute(n.id);
+  n.render();
+  pageEl.scrollTop = 0;
+}
+function closePanelQuiet(){
+  stopAll();
+  state.selected = null; state.panelMode = null;
+  panel.classList.remove("open");
+  renderTree();
+}
+function toggleNav(open){
+  appEl.classList.toggle("nav-open", open);
+  navToggle.setAttribute("aria-expanded", String(open));
+}
+
+navEl.addEventListener("click", e => {
+  const g = e.target.closest("[data-navgroup]");
+  if(g){
+    const id = g.getAttribute("data-navgroup");
+    if(navOpen.has(id)) navOpen.delete(id); else navOpen.add(id);
+    renderNav();
+    navEl.querySelector('[data-navgroup="' + id + '"]').focus();
+    return;
+  }
+  const b = e.target.closest("[data-nav]");
+  if(b) navigate(b.getAttribute("data-nav"));
+});
+navToggle.addEventListener("click", () => toggleNav(!appEl.classList.contains("nav-open")));
+document.getElementById("navScrim").addEventListener("click", () => toggleNav(false));
+function routeFromHash(){ return decodeURIComponent(location.hash.replace(/^#\/?/, "")); }
+window.addEventListener("popstate", () => { const id = routeFromHash(); if(id !== route) navigate(id); });
+
+/* =========================================================
+   12C. PAGE — TOM QUAYLE: FRETBOARD VISUALIZATION
+   ========================================================= */
+
+/* solid = major/perfect (เติมสี), ไม่ solid = minor/tritone (เส้นขอบ) */
+const IV = [
+  { d:"1",  name:"Root",        c:"#ffd166", solid:true  },
+  { d:"b2", name:"Minor 2nd",   c:"#5fd39a", solid:false },
+  { d:"2",  name:"Major 2nd",   c:"#5fd39a", solid:true  },
+  { d:"b3", name:"Minor 3rd",   c:"#5aaeff", solid:false },
+  { d:"3",  name:"Major 3rd",   c:"#5aaeff", solid:true  },
+  { d:"4",  name:"Perfect 4th", c:"#3fd0d6", solid:true  },
+  { d:"b5", name:"Tritone",     c:"#ff7468", solid:false },
+  { d:"5",  name:"Perfect 5th", c:"#ff9f5a", solid:true  },
+  { d:"b6", name:"Minor 6th",   c:"#b995ff", solid:false },
+  { d:"6",  name:"Major 6th",   c:"#b995ff", solid:true  },
+  { d:"b7", name:"Minor 7th",   c:"#ff86b5", solid:false },
+  { d:"7",  name:"Major 7th",   c:"#ff86b5", solid:true  }
+];
+const TQ_SETS = [
+  { txt:"Root + 2nd",            v:[0,1,2] },
+  { txt:"Root อย่างเดียว",         v:[0] },
+  { txt:"Chord tone (3 5 7)",    v:[0,3,4,6,7,10,11] },
+  { txt:"เติม 2 4 6",             v:[0,2,5,9] },
+  { txt:"ครบ 12 ตัว",             v:[0,1,2,3,4,5,6,7,8,9,10,11] }
+];
+const TQ_TUNE = {
+  std:     { txt:"มาตรฐาน E A D G B E",       open:[64,59,55,50,45,40], label:["E","B","G","D","A","E"] },
+  fourths: { txt:"คู่ 4 ของ Tom E A D G C F", open:[65,60,55,50,45,40], label:["F","C","G","D","A","E"] }
+};
+const tq = { show:new Set([0,1,2]), focus:2, sub:"name", tune:"std" };
+
+function ivText(iv, x, y, big, small, sub){
+  const col = iv.solid ? "#0b1220" : iv.c;
+  return '<text x="' + x + '" y="' + (sub ? y - 1 : y + 5) + '" text-anchor="middle" font-size="' + big + '" font-weight="800" fill="' + col + '">' + prettyDeg(iv.d) + '</text>' +
+         (sub ? '<text x="' + x + '" y="' + (y + 11) + '" text-anchor="middle" font-size="' + small + '" font-weight="600" fill="' + (iv.solid ? "#0b1220" : "#dbe7f5") + '">' + sub + '</text>' : "");
+}
+
+function tqBoard(){
+  const T = TQ_TUNE[tq.tune], rk = ROOT_KEYS[state.rootIdx];
+  const FR = 15, L = 34, C = 70, TOP = 30, R = 42, W = L + (FR + 1) * C + 8, H = TOP + 6 * R + 10;
+  let o = '<svg viewBox="0 0 ' + W + ' ' + H + '" font-family="inherit" role="img" aria-label="คอกีตาร์แสดง interval จาก Root ' + prettyNote(rk.name) + '">';
+  for(let f = 0; f <= FR; f++){
+    const x = L + f * C, mk = [3,5,7,9,12,15].indexOf(f) !== -1;
+    if(mk) o += '<rect x="' + x + '" y="' + TOP + '" width="' + C + '" height="' + 6 * R + '" fill="#101c2d"/>';
+    o += '<text x="' + (x + C/2) + '" y="19" text-anchor="middle" font-size="12" font-weight="700" fill="' + (mk ? "#a9bcd3" : "#5f7a9a") + '">' + f + '</text>';
+    if(f) o += '<line x1="' + x + '" y1="' + TOP + '" x2="' + x + '" y2="' + (TOP + 6*R) + '" stroke="' + (f === 1 ? "#8fa8c4" : "#24374f") + '" stroke-width="' + (f === 1 ? 4 : 1.2) + '"/>';
+  }
+  T.open.forEach((open, i) => {
+    const y = TOP + i * R + R/2;
+    o += '<line x1="' + L + '" y1="' + y + '" x2="' + (W - 8) + '" y2="' + y + '" stroke="#3a5069" stroke-width="' + (1 + i * 0.3) + '"/>';
+    o += '<text x="17" y="' + (y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#a9bcd3">' + T.label[i] + '</text>';
+    for(let f = 0; f <= FR; f++){
+      const n = ((open + f - rk.pc) % 12 + 12) % 12;
+      if(!tq.show.has(n)) continue;
+      const iv = IV[n], x = L + f * C + C/2;
+      const sub = tq.sub === "name" ? iv.name : prettyNote(spellNote(rk, iv.d, n));
+      o += '<g class="tq-dot" data-tq="dot" data-v="' + (open + f) + '"><rect x="' + (x - 32) + '" y="' + (y - 17) + '" width="64" height="34" rx="12" fill="' + (iv.solid ? iv.c : "#0f1b2c") + '" stroke="' + iv.c + '" stroke-width="2"/>' +
+           ivText(iv, x, y, 14, tq.sub === "name" ? 9.8 : 11, sub) + '</g>';
+    }
+  });
+  return o + '</svg>';
+}
+
+/* รูป 2 จุด: หา interval ที่ใกล้ Root ที่สุด บนสายเดียวกันและ 2 สายถัดไป */
+function tqShapes(rootStr, n){
+  const open = TQ_TUNE[tq.tune].open, out = [];
+  for(let s = rootStr; s >= Math.max(0, rootStr - 2); s--){
+    const off = n - (open[s] - open[rootStr]);
+    if(Math.abs(off) <= 4) out.push({ s, off });
+  }
+  return out.sort((a, b) => Math.abs(a.off) - Math.abs(b.off)).slice(0, 2);
+}
+function tqShapeCard(rootStr){
+  const pts = tqShapes(rootStr, tq.focus);
+  if(!pts.length) return "";
+  const iv = IV[tq.focus], C = 30, R = 24, L = 16, T = 6, N = 9;   /* 4 เฟรตซ้าย-ขวาของ Root */
+  const X = off => L + (off + 4) * C + C/2, Y = s => T + s * R + R/2;
+  const W = L + N * C + 2, H = T * 2 + 6 * R;
+  let o = '<svg viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+  for(let f = 0; f <= N; f++) o += '<line x1="' + (L + f*C) + '" y1="' + Y(0) + '" x2="' + (L + f*C) + '" y2="' + Y(5) + '" stroke="#24374f"/>';
+  for(let s = 0; s < 6; s++){
+    o += '<line x1="' + L + '" y1="' + Y(s) + '" x2="' + (L + N*C) + '" y2="' + Y(s) + '" stroke="#3a5069" stroke-width="' + (1 + s * 0.25) + '"/>';
+    o += '<text x="6" y="' + (Y(s) + 3.5) + '" text-anchor="middle" font-size="10" fill="#7d95b2">' + (s + 1) + '</text>';
+  }
+  pts.forEach(p => { o += '<line x1="' + X(0) + '" y1="' + Y(rootStr) + '" x2="' + X(p.off) + '" y2="' + Y(p.s) + '" stroke="' + iv.c + '" stroke-width="3" stroke-opacity=".55"/>'; });
+  const dot = (v, x, y) => '<circle cx="' + x + '" cy="' + y + '" r="12" fill="' + (v.solid ? v.c : "#0f1b2c") + '" stroke="' + v.c + '" stroke-width="2"/>' + ivText(v, x, y - 0.5, 12, 0, "");
+  pts.forEach(p => { o += dot(iv, X(p.off), Y(p.s)); });
+  o += dot(IV[0], X(0), Y(rootStr)) + '</svg>';
+  const mv = p => 'สาย ' + (p.s + 1) + (p.s === rootStr ? " (สายเดิม)" : "") + ': ' + (p.off === 0 ? "เฟรตเดียวกัน" : (p.off > 0 ? "ขึ้น " : "ถอย ") + Math.abs(p.off) + " เฟรต");
+  return '<div class="shape"><h4>Root อยู่สาย ' + (rootStr + 1) + '</h4>' + o + '<ul>' + pts.map(p => '<li>' + mv(p) + '</li>').join("") + '</ul></div>';
+}
+
+function renderTQ(){
+  const rk = ROOT_KEYS[state.rootIdx], f = IV[tq.focus];
+  const a = document.activeElement, keep = a && pageEl.contains(a) ? [a.getAttribute("data-tq"), a.getAttribute("data-v")] : null;
+  const old = document.getElementById("tqBoard"), sl = old ? old.scrollLeft : 0;
+  const seg = (act, cur, opts) => '<div class="seg">' + opts.map(x =>
+    '<button data-tq="' + act + '" data-v="' + x[0] + '" aria-pressed="' + (x[0] === String(cur)) + '" class="' + (x[0] === String(cur) ? "on" : "") + '">' + x[1] + '</button>').join("") + '</div>';
+  const isSet = v => v.length === tq.show.size && v.every(x => tq.show.has(x));
+
+  let h = '<div class="page-in">';
+  h += '<p class="lead">จำ<b>ตัวเลขที่นับจาก Root</b> แทนชื่อโน้ต พอเปลี่ยนคีย์ แค่ย้าย Root ไปที่ใหม่ ตัวเลขและรูปนิ้วรอบ ๆ ยังเหมือนเดิม</p>';
+
+  h += '<section><h3>แผนที่ interval บนคอกีตาร์</h3>' +
+       '<p class="desc">แตะชื่อเพื่อแสดงหรือซ่อนบนคอ สีเดียวกันคือขั้นเดียวกัน เติมสีเต็มคือ Major/Perfect ส่วนเส้นขอบคือ Minor/Tritone</p>';
+  h += '<div class="ctrl-line"><span class="seg-label">ชุดฝึก:</span>' + '<div class="seg">' + TQ_SETS.map((x, i) =>
+       '<button data-tq="set" data-v="' + i + '" aria-pressed="' + isSet(x.v) + '" class="' + (isSet(x.v) ? "on" : "") + '">' + x.txt + '</button>').join("") + '</div></div>';
+  h += '<div class="iv-grid">' + IV.map((v, n) =>
+       '<button class="iv' + (v.solid ? " solid" : "") + (tq.show.has(n) ? " on" : "") + '" data-tq="iv" data-v="' + n + '" aria-pressed="' + tq.show.has(n) + '" style="--c:' + v.c + '">' +
+       '<span class="badge">' + prettyDeg(v.d) + '</span><span class="nm">' + v.name + '<span class="fr">' + (n ? "+" + n + " เฟรต" : "จุดเริ่มต้น") + '</span></span></button>').join("") + '</div>';
+  h += '<div class="tq-opts"><div class="ctrl-line"><span class="seg-label">ใต้ตัวเลข:</span>' + seg("sub", tq.sub, [["name","ชื่อ interval"],["note","ชื่อโน้ต"]]) + '</div>' +
+       '<div class="ctrl-line"><span class="seg-label">ตั้งสาย:</span>' + seg("tune", tq.tune, Object.keys(TQ_TUNE).map(k => [k, TQ_TUNE[k].txt])) + '</div></div>';
+  h += '<div class="tq-board" id="tqBoard">' + tqBoard() + '</div>';
+  h += '<p class="sec-note">Root ตอนนี้คือ ' + prettyNote(rk.name) + ' (เปลี่ยนได้ที่ Root Key ด้านบน) แตะจุดบนคอเพื่อฟังเสียง</p></section>';
+
+  h += '<section><h3>รูป 2 จุด: Root → ' + f.name + '</h3>' +
+       '<p class="desc">จำแค่ 2 จุดต่อครั้ง คือ Root กับ interval ที่ต้องการ รูปนี้เลื่อนไปได้ทุกคีย์' +
+       (tq.tune === "std" ? ' แต่รูปที่ข้ามจากสาย 3 ไปสาย 2 จะขยับขึ้น 1 เฟรต' : ' และเมื่อตั้งสายเป็นคู่ 4 รูปจะเหมือนกันทุกสาย') + '</p>';
+  h += seg("focus", tq.focus, IV.map((v, n) => [String(n), prettyDeg(v.d)]).slice(1));
+  h += '<div class="play-row" style="margin:12px 0 0;"><button class="play-btn shape-play" data-tq="hear">▶ ฟัง Root → ' + f.name + '</button></div>';
+  h += '<div class="shape-grid">' + [5,4,3,2,1].map(tqShapeCard).join("") + '</div></section>';
+
+  h += '<section><h3>ลำดับการฝึก</h3><div class="txt-box"><ol>' +
+       '<li>หา <b>Root</b> ให้เจอทุกสายก่อน</li>' +
+       '<li>เพิ่ม chord tone คือ <b>3 5 7</b> และ <b>♭3 ♭5 ♭7</b></li>' +
+       '<li>เติม <b>2 4 6</b></li>' +
+       '<li>ปิดท้ายด้วยตัวที่เหลือ เช่น <b>♭2</b> และ <b>♭6</b></li></ol></div></section>';
+
+  h += '<p class="src">หน้านี้สรุปแนวคิดขึ้นใหม่เพื่อใช้ฝึกส่วนตัว ไม่ได้จัดทำหรือรับรองโดย Tom Quayle ลำดับการฝึกและแนวคิดรูป 2 จุดอ้างอิงจากโครงคอร์ส ' +
+       '<a href="https://soloappcourses.teachable.com" target="_blank" rel="noopener">Ultimate Fretboard Visualization</a> ของ Tom Quayle และ David Beebee ' +
+       'ดูเพิ่มได้ที่แอป <a href="https://apps.apple.com/us/app/-/id1537057699" target="_blank" rel="noopener">Solo</a></p></div>';
+
+  const top = pageEl.scrollTop;
+  pageEl.innerHTML = h;
+  pageEl.scrollTop = top;
+  document.getElementById("tqBoard").scrollLeft = sl;
+  if(keep && keep[0]){
+    const el = pageEl.querySelector('[data-tq="' + keep[0] + '"]' + (keep[1] !== null ? '[data-v="' + keep[1] + '"]' : ""));
+    if(el) el.focus({ preventScroll:true });
+  }
+}
+
+pageEl.addEventListener("click", e => {
+  const el = e.target.closest("[data-tq]");
+  if(!el) return;
+  const act = el.getAttribute("data-tq"), v = el.getAttribute("data-v");
+  if(act === "dot"){ playNote(parseInt(v, 10), 0, 0.9, 0.22); return; }
+  if(act === "hear"){
+    stopAll();
+    const base = 48 + ROOT_KEYS[state.rootIdx].pc;
+    playNote(base, 0, 0.8, 0.2); playNote(base + tq.focus, 0.55, 1.1, 0.2);
+    return;
+  }
+  if(act === "iv"){
+    const n = parseInt(v, 10);
+    if(tq.show.has(n)) tq.show.delete(n);
+    else { tq.show.add(n); if(n) tq.focus = n; }
+  }
+  else if(act === "set") tq.show = new Set(TQ_SETS[parseInt(v, 10)].v);
+  else if(act === "focus") tq.focus = parseInt(v, 10);
+  else if(act === "sub") tq.sub = v;
+  else if(act === "tune") tq.tune = v;
+  renderTQ();
+});
+
+/* =========================================================
    13. UI CONTROLS
    ========================================================= */
 
@@ -1626,6 +1991,8 @@ rootSelect.addEventListener("change", () => {
   renderTree();
   if(state.panelMode === "scale") renderPanel();
   if(state.panelMode === "modes") pickMode(state.selected.id);
+  const cur = NAV_BY_ID[route];
+  if(cur && cur.render) cur.render();
 });
 
 function renderFilterChips(){
@@ -1644,8 +2011,6 @@ function renderFilterChips(){
   });
 }
 
-document.getElementById("guideBtn").addEventListener("click", openGuide);
-document.getElementById("modesBtn").addEventListener("click", () => openModes("ionian"));
 document.getElementById("expandAll").addEventListener("click", () => {
   FAMILIES.forEach(f => { state.expanded[f.id] = true; }); renderTree(); fitView(true);
 });
@@ -1654,7 +2019,11 @@ document.getElementById("collapseAll").addEventListener("click", () => {
 });
 document.getElementById("fitBtn").addEventListener("click", () => fitView(true));
 panelClose.addEventListener("click", closePanel);
-document.addEventListener("keydown", e => { if(e.key === "Escape") closePanel(); });
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  if(appEl.classList.contains("nav-open")) toggleNav(false);
+  else if(state.panelMode) closePanel();
+});
 
 /* =========================================================
    14. INIT
@@ -1668,7 +2037,10 @@ function init(){
   /* เปิดคู่มืออัตโนมัติในการเข้าใช้ครั้งแรก */
   let seen = false;
   try { seen = localStorage.getItem("msm_seen_guide") === "1"; localStorage.setItem("msm_seen_guide", "1"); } catch(e){}
-  if(!seen) openGuide();
+  const start = routeFromHash();
+  if(NAV_BY_ID[start]) navigate(start);
+  else if(!seen) openGuide();
+  else setRoute("scales");
 }
 
 let resizeTimer = null;
